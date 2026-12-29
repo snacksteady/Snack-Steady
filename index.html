@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SnackSteady — Micro-Workout Video Tracker &amp; Pacing Hub</title>
-  <meta name="description" content="A calm, flexible micro-workout video tracker and pacing hub for real energy levels. Helpful for beginners, desk workers, older adults, and anyone pacing around POTS, EDS, or fluctuating energy." />
+  <meta name="description" content="A calm, energy-first micro-workout tracker and pacing hub. Track your spoons, sodium, hydration, and small plant-based meals — built for beginners, desk breaks, older adults, POTS, and EDS." />
   <meta name="theme-color" content="#0f1412" />
   <meta property="og:title" content="SnackSteady — Micro-Workout Video Tracker &amp; Pacing Hub" />
   <meta property="og:description" content="Turn any YouTube workout into a calm, band-aware, stop-early-friendly move tracker with built-in pacing tools." />
@@ -1949,9 +1949,9 @@
     <section id="view-tracker" class="view-panel active" role="tabpanel" aria-labelledby="tab-btn-tracker">
       <div class="hero-banner">
         <div class="hero-copy">
-          <span class="hero-eyebrow">&#9679; Flexible Micro-Workouts &amp; Pacing Hub</span>
-          <h2>Steady movement snacks, built for real energy levels</h2>
-          <p>Turn any YouTube workout into a calm, band-aware move list you can stop early, resume anytime, and pair with hydration and small plant-based meals. Designed for beginners, desk breaks, older adults, and anyone pacing around POTS, EDS, or fluctuating energy.</p>
+          <span class="hero-eyebrow">&#9679; Energy-First Movement &amp; Pacing</span>
+          <h2>Move with the energy you have today</h2>
+          <p>Check your spoons, turn any YouTube workout into a calm move list you can stop early or resume anytime, and pair movement with hydration, sodium, and small plant-based meals.</p>
         </div>
         <div class="hero-actions">
           <button id="loadDemoBtn" class="btn btn-primary" type="button">Load Demo Video</button>
@@ -1979,11 +1979,11 @@
             </div>
           </div>
           <div class="check-tile">
-            <span class="check-tile-label">Electrolytes</span>
+            <span class="check-tile-label">Sodium (mg)</span>
             <div class="check-stepper">
-              <button type="button" class="stepper-btn" data-check-action="dec" data-check-field="electrolytes" aria-label="Decrease electrolytes">&minus;</button>
+              <button type="button" class="stepper-btn" data-check-action="dec" data-check-field="electrolytes" aria-label="Decrease sodium by 250 mg">&minus;</button>
               <span class="check-value" id="checkElectrolytesVal">0</span>
-              <button type="button" class="stepper-btn" data-check-action="inc" data-check-field="electrolytes" aria-label="Increase electrolytes">+</button>
+              <button type="button" class="stepper-btn" data-check-action="inc" data-check-field="electrolytes" aria-label="Increase sodium by 250 mg">+</button>
             </div>
           </div>
           <div class="check-tile">
@@ -1995,8 +1995,8 @@
             </div>
           </div>
           <div class="check-tile">
-            <span class="check-tile-label">Daily Energy (1&ndash;4)</span>
-            <div class="effort-meter" id="dailyEnergyDots" style="min-height:34px;"></div>
+            <span class="check-tile-label">Spoons Available (1&ndash;12)</span>
+            <div class="check-stepper" id="dailyEnergyDots"></div>
           </div>
         </div>
       </div>
@@ -2257,7 +2257,8 @@
             <label class="field-label" for="draftCategory">Primary Category</label>
             <select id="draftCategory" class="select">
               <option value="Micro-Workouts">Micro-Workouts</option>
-              <option value="POTS &amp; EDS Pacing">POTS &amp; EDS Pacing</option>
+              <option value="POTS Pacing">POTS Pacing</option>
+              <option value="EDS &amp; Hypermobility">EDS &amp; Hypermobility</option>
               <option value="Whole-Food Plant-Based">Whole-Food Plant-Based</option>
               <option value="Small Meals &amp; Energy">Small Meals &amp; Energy</option>
             </select>
@@ -2755,7 +2756,8 @@
       const ARTICLE_CATEGORIES = [
         'All',
         'Micro-Workouts',
-        'POTS & EDS Pacing',
+        'POTS Pacing',
+        'EDS & Hypermobility',
         'Whole-Food Plant-Based',
         'Small Meals & Energy'
       ];
@@ -2784,8 +2786,8 @@
         {
           id: 'a_pots_eds_pacing',
           title: 'Pacing Movement with POTS & Hypermobility (EDS): Floor, Seated & Stop-Early Rules',
-          categories: ['POTS & EDS Pacing'],
-          primaryCategory: 'POTS & EDS Pacing',
+          categories: ['POTS Pacing'],
+          primaryCategory: 'POTS Pacing',
           readTime: 7,
           art: 'pacing',
           excerpt: 'Practical positioning swaps, mid-range control cues, and a simple 1\u20134 effort ceiling to make strength days kinder to your nervous system and joints.',
@@ -2844,8 +2846,8 @@
         {
           id: 'a_bands_vs_weights',
           title: 'Resistance Bands vs. Free Weights for Hypermobile Joints',
-          categories: ['POTS & EDS Pacing'],
-          primaryCategory: 'POTS & EDS Pacing',
+          categories: ['POTS Pacing'],
+          primaryCategory: 'POTS Pacing',
           readTime: 6,
           art: 'bands',
           excerpt: 'How accommodating tension curves, smoother eccentric control, and tiny grip adjustments make bands a joint-friendly alternative to heavy dumbbells.',
@@ -2864,8 +2866,8 @@
         {
           id: 'a_hydration_salt_timing',
           title: 'Hydration, Salt & Timing Before a Short Movement Session',
-          categories: ['POTS & EDS Pacing', 'Small Meals & Energy'],
-          primaryCategory: 'POTS & EDS Pacing',
+          categories: ['POTS Pacing', 'Small Meals & Energy'],
+          primaryCategory: 'POTS Pacing',
           readTime: 5,
           art: 'hydration',
           excerpt: 'General educational ideas around steady sipping, orthostatic comfort, and planning gentle seated or floor transitions before you press play.',
@@ -2904,7 +2906,7 @@
         {
           id: 'a_effort_ceiling_1_4',
           title: 'Pacing Without Crash Cycles: Using a 1-to-4 Effort Ceiling',
-          categories: ['Micro-Workouts', 'POTS & EDS Pacing'],
+          categories: ['Micro-Workouts', 'POTS Pacing'],
           primaryCategory: 'Micro-Workouts',
           readTime: 5,
           art: 'ceiling',
@@ -2924,7 +2926,7 @@
         {
           id: 'a_nervous_system_reset',
           title: 'Nervous System Reset: Breathing & Gentle Mobility Between Doses',
-          categories: ['Small Meals & Energy', 'POTS & EDS Pacing'],
+          categories: ['Small Meals & Energy', 'POTS Pacing'],
           primaryCategory: 'Small Meals & Energy',
           readTime: 4,
           art: 'breath',
@@ -2944,7 +2946,7 @@
         {
           id: 'a_flare_day_plan',
           title: 'Designing a Flare-Day Plan: Your Backup Floor & Chair Menu',
-          categories: ['Micro-Workouts', 'POTS & EDS Pacing'],
+          categories: ['Micro-Workouts', 'POTS Pacing'],
           primaryCategory: 'Micro-Workouts',
           readTime: 5,
           art: 'flareday',
@@ -2964,8 +2966,8 @@
         {
           id: 'post-exertional-check-in',
           title: 'Post-Exertional Check-In: Reading Tomorrow\u2019s Energy Today',
-          categories: ['POTS & EDS Pacing', 'Micro-Workouts'],
-          primaryCategory: 'POTS & EDS Pacing',
+          categories: ['POTS Pacing', 'EDS & Hypermobility', 'Micro-Workouts'],
+          primaryCategory: 'POTS Pacing',
           readTime: 4,
           art: 'ceiling',
           excerpt: 'A simple 30-second next-day check helps you spot your true pacing ceiling before fatigue quietly builds up.',
@@ -3004,8 +3006,8 @@
         {
           id: 'horizontal-to-upright-progression',
           title: 'Horizontal to Upright: Gradual Cardio & Strength Progression',
-          categories: ['POTS & EDS Pacing', 'Micro-Workouts'],
-          primaryCategory: 'POTS & EDS Pacing',
+          categories: ['POTS Pacing', 'EDS & Hypermobility', 'Micro-Workouts'],
+          primaryCategory: 'POTS Pacing',
           readTime: 6,
           art: 'pacing',
           excerpt: 'Key takeaways from the CHOP POTS Exercise Program: why starting recumbent, strengthening leg "pumps," and using RPE beats rushing upright.',
@@ -3401,21 +3403,21 @@
         if (badge) badge.textContent = key;
 
         document.getElementById('checkHydrationVal').textContent = String(check.hydration || 0);
-        document.getElementById('checkElectrolytesVal').textContent = String(check.electrolytes || 0);
+        document.getElementById('checkElectrolytesVal').textContent = (check.electrolytes || 0) + ' mg';
         document.getElementById('checkMealsVal').textContent = String(check.meals || 0);
 
-        const energy = parseInt(check.energy, 10) || 0;
+        const spoons = Math.max(0, Math.min(12, parseInt(check.energy, 10) || 0));
+        const spoonLabel = spoons === 0 ? 'Tap' : (spoons <= 3 ? 'Low' : (spoons <= 7 ? 'Steady' : 'Good'));
         const dotsWrap = document.getElementById('dailyEnergyDots');
-        dotsWrap.innerHTML = [1, 2, 3, 4].map(function (n) {
-          return (
-            '<button type="button" class="effort-dot' + (n <= energy ? ' filled' : '') + (n === 4 ? ' ceiling-dot' : '') + '" ' +
-              'data-daily-energy="' + n + '" aria-label="Set daily energy to ' + n + ' out of 4"></button>'
-          );
-        }).join('') + '<span class="effort-text" style="margin-left:2px;">' + (energy ? energy + '/4' : 'Tap') + '</span>';
+        dotsWrap.innerHTML =
+          '<button type="button" class="stepper-btn" data-daily-energy-step="-1" aria-label="Decrease spoons">&minus;</button>' +
+          '<span class="check-value" style="min-width:44px; text-align:center;" title="' + spoonLabel + ' energy reserve">' + spoons + '/12</span>' +
+          '<button type="button" class="stepper-btn" data-daily-energy-step="1" aria-label="Increase spoons">+</button>' +
+          '<span style="font-size:0.74rem; color:var(--text-muted); margin-left:4px;">' + spoonLabel + '</span>';
 
         const summary = document.getElementById('dailyCheckSummaryText');
         if (summary) {
-          summary.textContent = '· ' + (check.hydration || 0) + ' cups · ' + (check.electrolytes || 0) + ' elec · ' + (check.meals || 0) + ' mini meals' + (energy ? ' · Energy ' + energy + '/4' : '');
+          summary.textContent = '· ' + (check.hydration || 0) + ' cups · ' + (check.electrolytes || 0) + ' mg sodium · ' + (check.meals || 0) + ' mini meals' + (spoons ? ' · ' + spoons + '/12 spoons' : '');
         }
 
         const body = document.getElementById('dailyCheckBody');
@@ -4132,20 +4134,24 @@
           if (stepBtn) {
             const check = getTodayCheck();
             const f = stepBtn.dataset.checkField;
-            const delta = stepBtn.dataset.checkAction === 'inc' ? 1 : -1;
-            check[f] = Math.max(0, Math.min(30, (parseInt(check[f], 10) || 0) + delta));
+            const step = f === 'electrolytes' ? 250 : 1;
+            const maxVal = f === 'electrolytes' ? 10000 : 30;
+            const delta = stepBtn.dataset.checkAction === 'inc' ? step : -step;
+            check[f] = Math.max(0, Math.min(maxVal, (parseInt(check[f], 10) || 0) + delta));
             persistDailyChecks();
             renderDailyCheck();
             renderRecentChecksInLog();
             return;
           }
-          const eBtn = e.target.closest('[data-daily-energy]');
-          if (eBtn) {
+          const spoonBtn = e.target.closest('[data-daily-energy-step]');
+          if (spoonBtn) {
             const check = getTodayCheck();
-            check.energy = parseInt(eBtn.dataset.dailyEnergy, 10) || 1;
+            const delta = parseInt(spoonBtn.dataset.dailyEnergyStep, 10) || 0;
+            check.energy = Math.max(0, Math.min(12, (parseInt(check.energy, 10) || 0) + delta));
             persistDailyChecks();
             renderDailyCheck();
             renderRecentChecksInLog();
+            return;
           }
         });
 
