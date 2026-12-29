@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SnackSteady — Micro-Workout Video Tracker &amp; Pacing Hub</title>
+  <meta name="description" content="A calm, flexible micro-workout video tracker and pacing hub for real energy levels. Helpful for beginners, desk workers, older adults, and anyone pacing around POTS, EDS, or fluctuating energy." />
+  <meta name="theme-color" content="#0f1412" />
+  <meta property="og:title" content="SnackSteady — Micro-Workout Video Tracker &amp; Pacing Hub" />
+  <meta property="og:description" content="Turn any YouTube workout into a calm, band-aware, stop-early-friendly move tracker with built-in pacing tools." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%230f1412%22%2F%3E%3Cpath%20d%3D%22M%2018%2059%20C%2019%2035%2C%2039%2018%2C%2082%2014%20C%2082%2028%2C%2072%2047%2C%2056%2050%20C%2044%2052%2C%2033%2044%2C%2018%2059%20Z%22%20fill%3D%22%235EC49A%22%2F%3E%3Cpath%20d%3D%22M%2013%2083%20C%2015%2076%2C%2018%2070%2C%2021%2065%20C%2034%2052%2C%2046%2058%2C%2059%2055%20C%2072%2052%2C%2079%2044%2C%2082%2037%20C%2079%2060%2C%2062%2077%2C%2038%2078%20C%2031%2078%2C%2025%2076%2C%2022%2074%20C%2019%2079%2C%2018%2083%2C%2017%2085%20Z%22%20fill%3D%22%235EC49A%22%2F%3E%3C%2Fsvg%3E" />
   <style>
     /* ===========================
@@ -24,6 +32,7 @@
     }
 
     html[data-theme="dark"] {
+      color-scheme: dark;
       --bg: #0f1412;
       --bg-elevated: #151c19;
       --surface: #1b2420;
@@ -56,6 +65,7 @@
     }
 
     html[data-theme="light"] {
+      color-scheme: light;
       --bg: #f4f7f5;
       --bg-elevated: #ffffff;
       --surface: #ffffff;
@@ -1719,9 +1729,175 @@
       .move-card { padding: 12px; }
       .move-top { flex-wrap: wrap; }
     }
+
+    /* ===========================
+       MODERN POLISH LAYER
+       =========================== */
+    :root {
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      z-index: 100;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+      border-radius: 0 0 var(--radius-sm) 0;
+    }
+    .skip-link:focus {
+      left: 0;
+    }
+
+    .app-header {
+      background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .hero-banner {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-xl);
+      padding: 24px 26px;
+      margin-bottom: 18px;
+      background:
+        radial-gradient(120% 120% at 95% 0%, var(--accent-soft) 0%, transparent 58%),
+        var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .hero-copy {
+      max-width: 620px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .hero-copy h2 {
+      margin: 0;
+      font-size: clamp(1.38rem, 2.4vw, 1.82rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+    }
+
+    .hero-copy p {
+      margin: 8px 0 0;
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      line-height: 1.55;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .summary-progress-wrap {
+      width: 100%;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .summary-progress-track {
+      flex: 1;
+      height: 8px;
+      border-radius: var(--radius-full);
+      background: var(--surface-sunken);
+      overflow: hidden;
+    }
+
+    .summary-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-full);
+      background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+      transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .summary-progress-pct {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 40px;
+      text-align: right;
+    }
+
+    .card:hover,
+    .move-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    @media (max-width: 640px) {
+      .hero-banner {
+        padding: 18px 16px;
+      }
+      .stepper-btn {
+        min-width: 34px;
+        min-height: 34px;
+      }
+    }
+
+    /* Modern baseline ergonomics & accessibility */
+    :root {
+      accent-color: var(--accent);
+      scrollbar-color: var(--border-strong) transparent;
+      scrollbar-width: thin;
+    }
+
+    .stat-value,
+    .timer-readout,
+    .check-value,
+    .ts-badge,
+    .summary-progress-pct {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cards-grid,
+    .log-list {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 480px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <!-- HEADER -->
   <header class="app-header">
     <div class="header-inner">
@@ -1753,11 +1929,11 @@
       </button>
       <button class="nav-tab" role="tab" aria-selected="false" data-tab="workouts" id="tab-btn-workouts" type="button">
         <span>Featured Workouts</span>
-        <span class="nav-count">6</span>
+        <span class="nav-count">7</span>
       </button>
       <button class="nav-tab" role="tab" aria-selected="false" data-tab="articles" id="tab-btn-articles" type="button">
         <span>Articles &amp; Guides</span>
-        <span class="nav-count" id="navArticlesCount">10</span>
+        <span class="nav-count" id="navArticlesCount">13</span>
       </button>
       <button class="nav-tab" role="tab" aria-selected="false" data-tab="log" id="tab-btn-log" type="button">
         <span>My Log</span>
@@ -1766,17 +1942,21 @@
     </nav>
   </header>
 
-  <main class="main-container">
+  <main id="main-content" class="main-container">
     <!-- ===========================
          VIEW 1: VIDEO TRACKER
          =========================== -->
     <section id="view-tracker" class="view-panel active" role="tabpanel" aria-labelledby="tab-btn-tracker">
-      <div class="section-head">
-        <div>
-          <h2>Drop in a workout video</h2>
-          <p>Paste a YouTube link and its chapter timestamps to build a paced, band-aware move list you can stop early, resume later, and log to your history.</p>
+      <div class="hero-banner">
+        <div class="hero-copy">
+          <span class="hero-eyebrow">&#9679; Flexible Micro-Workouts &amp; Pacing Hub</span>
+          <h2>Steady movement snacks, built for real energy levels</h2>
+          <p>Turn any YouTube workout into a calm, band-aware move list you can stop early, resume anytime, and pair with hydration and small plant-based meals. Designed for beginners, desk breaks, older adults, and anyone pacing around POTS, EDS, or fluctuating energy.</p>
         </div>
-        <button id="loadDemoBtn" class="btn btn-primary" type="button">Load Demo Video</button>
+        <div class="hero-actions">
+          <button id="loadDemoBtn" class="btn btn-primary" type="button">Load Demo Video</button>
+          <button class="btn" type="button" onclick="document.getElementById('tab-btn-workouts').click()">Browse Workouts</button>
+        </div>
       </div>
 
       <!-- Daily SnackSteady Check Strip -->
@@ -1897,6 +2077,13 @@
           <button id="saveSessionBtn" class="btn btn-primary" type="button">Save Session to Log</button>
           <button id="exportJsonBtn" class="btn btn-sm" type="button">Export JSON</button>
           <button id="exportCsvBtn" class="btn btn-sm" type="button">Export CSV</button>
+          <button id="copySummaryBtn" class="btn btn-sm" type="button">Copy Summary</button>
+        </div>
+        <div class="summary-progress-wrap" aria-label="Session completion progress">
+          <div class="summary-progress-track">
+            <div id="summaryProgressFill" class="summary-progress-fill"></div>
+          </div>
+          <span id="summaryProgressPct" class="summary-progress-pct">0%</span>
         </div>
       </div>
 
@@ -1916,8 +2103,9 @@
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <button id="timerChimeBtn" class="btn btn-sm btn-ghost" type="button" aria-pressed="true" title="Toggle soft completion chime">&#128276; Chime On</button>
-            <button id="timerStartPauseBtn" class="btn btn-primary btn-sm" type="button">Start</button>
+            <button id="timerStartPauseBtn" class="btn btn-primary btn-sm" type="button" title="Start or pause timer (Space)">Start</button>
             <button id="timerResetBtn" class="btn btn-sm" type="button">Reset</button>
+            <span style="font-size:0.72rem; color:var(--text-muted); margin-left:2px;">Space</span>
           </div>
         </div>
         <div class="timer-progress-track">
@@ -2543,6 +2731,24 @@
             { timestamp: '10:00', name: 'Dose 3: Band Bicep Curl', sets: 2, reps: '10 reps', weight: '8', unit: 'lb', useBand: true, bandLevel: 'Light', bandNote: 'Or light dumbbells', effort: 2, notes: 'Seated or standing supported.' },
             { timestamp: '12:30', name: 'Dose 3: Gentle Shoulder Mobility & Breath', sets: 1, reps: '2 min', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: '', effort: 1, notes: 'Finish calm with plenty in the tank.' }
           ]
+        },
+        {
+          id: 'w_chop_floor_core',
+          title: 'CHOP-Inspired Floor & Core Strength',
+          categories: ['Seated / Floor', 'Strength', 'POTS-Friendly', 'EDS / Joint-Friendly'],
+          duration: '20\u201325 min',
+          dose: 'Horizontal strength + cool-down',
+          equipment: 'Mat, pillow or soft ball, optional loop band & towel',
+          pacing: 'Adapted from the CHOP POTS Exercise Program home strength menu (educational reference only). Start with 1\u20132 sets if new, count out loud to keep breathing, and stay horizontal.',
+          moves: [
+            { timestamp: '0:00', name: 'Glute Bridges (10s hold)', sets: 3, reps: '8\u201310 reps', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: 'Optional pillow under feet later', effort: 2, notes: 'Keep shoulder blades down, belly tight, do not arch low back. Count out loud to 10.' },
+            { timestamp: '4:00', name: 'Straight Leg Raises', sets: 3, reps: '8\u201310/leg', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: '', effort: 2, notes: '1 knee bent, lift straight leg to knee height, hold 1s, lower slowly.' },
+            { timestamp: '8:00', name: 'Side-Lying Straight Leg Raises', sets: 3, reps: '8\u201310/side', weight: '', unit: 'lb', useBand: true, bandLevel: 'Light', bandNote: 'Optional band around thighs', effort: 2, notes: 'Lift 8\u201312 in straight in line with body; avoid twisting hips.' },
+            { timestamp: '11:30', name: 'Inward Leg Press (Pillow Squeeze)', sets: 3, reps: '8\u201310 reps', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: 'Pillow or soft ball between knees', effort: 2, notes: 'Squeeze inward and hold 5s while counting out loud.' },
+            { timestamp: '14:30', name: 'Clamshells', sets: 3, reps: '8\u201310/side', weight: '', unit: 'lb', useBand: true, bandLevel: 'Light', bandNote: 'Optional band above knees', effort: 2, notes: 'Keep ankles together and pelvis steady.' },
+            { timestamp: '17:30', name: 'Pilates Hold (10s hold)', sets: 1, reps: '8\u201310 reps', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: '', effort: 2, notes: 'Keep an apple-sized space between chin and chest; breathe steadily.' },
+            { timestamp: '20:00', name: 'Cool-Down Towel Hamstring & Calf Stretch', sets: 3, reps: '30s/side', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: 'Long towel or strap', effort: 1, notes: 'Gentle tension only, never painful.' }
+          ]
         }
       ];
 
@@ -2753,6 +2959,68 @@
             'Decide your 2\u20133 fallback moves before a flare happens so you do not have to improvise.',
             'Keep every backup move horizontal or seated with zero sudden position changes.',
             'Save your menu in My Log so one click loads it on tough days.'
+          ]
+        },
+        {
+          id: 'post-exertional-check-in',
+          title: 'Post-Exertional Check-In: Reading Tomorrow\u2019s Energy Today',
+          categories: ['POTS & EDS Pacing', 'Micro-Workouts'],
+          primaryCategory: 'POTS & EDS Pacing',
+          readTime: 4,
+          art: 'ceiling',
+          excerpt: 'A simple 30-second next-day check helps you spot your true pacing ceiling before fatigue quietly builds up.',
+          body: [
+            'With POTS, EDS, or chronic fatigue, the real feedback from a workout often arrives the next morning rather than the moment you finish. Feeling fine during a 10-minute band circuit does not always mean the dose matched your nervous system\u2019s budget.',
+            'Try pairing every saved session with a quick next-day glance at your Daily SnackSteady Check: did your energy drop by more than one dot? Did brain fog, dizziness, or joint ache linger longer than usual?',
+            'If tomorrow looks steadier than yesterday, your dose was right in the sweet spot. If you feel a noticeable dip, trim the next session by one set or switch to horizontal/seated options for a few days while keeping hydration steady.',
+            'Tracking patterns over weeks turns pacing from guesswork into a calm, repeatable feedback loop you can also share directly with a physical therapist or care team.'
+          ],
+          takeaways: [
+            'Judge a workout\u2019s real dose by how you feel 12\u201324 hours later, not just during the last rep.',
+            'Keep sessions at a 2\u20133/4 effort ceiling while building your baseline.',
+            'Use the one-click Copy Summary button to keep concise notes for your care team.'
+          ]
+        },
+        {
+          id: 'zero-prep-plant-snack-shelf',
+          title: 'Building a Zero-Prep Plant-Based Snack Shelf',
+          categories: ['Whole-Food Plant-Based', 'Small Meals & Energy'],
+          primaryCategory: 'Whole-Food Plant-Based',
+          readTime: 4,
+          art: 'minisnacks',
+          excerpt: 'Stocking a reachable tray of steady, no-cook plant snacks makes small frequent meals effortless on low-energy days.',
+          body: [
+            'When energy dips or standing at the counter feels draining, the gap between knowing you should eat a small meal and actually making one can feel huge. A dedicated zero-prep snack shelf closes that gap.',
+            'Aim for grab-and-pair combinations that blend gentle fiber, healthy fat, and plant protein without cooking: roasted chickpeas or edamame, single-serve hummus cups with pre-cut veggies, oat energy bites, or a banana with nut-butter packets.',
+            'Keep an electrolyte packet and a filled insulated bottle right beside the shelf so hydration and fuel happen together in one trip. Small, predictable portions help avoid post-meal slumps while keeping steady energy available for short movement snacks.',
+            'Restock the tray once on a steadier day, and treat it as built-in support for busy or flared weeks rather than a backup plan.'
+          ],
+          takeaways: [
+            'Pair a quick fiber-rich carb with a plant protein or healthy fat to keep energy steady.',
+            'Store electrolytes and a water bottle next to your snacks to reduce trips to the kitchen.',
+            'Pre-portion into small grab-and-go cups so low-energy days require zero chopping or cooking.'
+          ]
+        },
+        {
+          id: 'horizontal-to-upright-progression',
+          title: 'Horizontal to Upright: Gradual Cardio & Strength Progression',
+          categories: ['POTS & EDS Pacing', 'Micro-Workouts'],
+          primaryCategory: 'POTS & EDS Pacing',
+          readTime: 6,
+          art: 'pacing',
+          excerpt: 'Key takeaways from the CHOP POTS Exercise Program: why starting recumbent, strengthening leg "pumps," and using RPE beats rushing upright.',
+          body: [
+            'The Children\u2019s Hospital of Philadelphia (CHOP) POTS Exercise Program \u2014 adapted from foundational research in Texas \u2014 emphasizes one core idea: meet your cardiovascular system where it is today. Instead of jumping straight into standing workouts, months 1\u20133 focus on horizontal or seated modes like recumbent biking, rowing, swimming with a kickboard, or a seated stepper.',
+            'Strength training focuses heavily on the lower body and core for a practical reason: leg muscles act like pumps when they contract, helping return blood to the heart with every step. Early home options include floor bridges, straight leg raises, clamshells, inward pillow squeezes, and gentle Pilates holds before ever considering free weights.',
+            'If you take beta blockers or heart-rate-lowering medications, heart rate zones can be misleading. That is why the program specifically recommends pairing or replacing heart-rate targets with the 0\u201310 Rating of Perceived Exertion (RPE) scale \u2014 keeping early Base Pace work around a calm 2\u20134 out of 10.',
+            'Warm-ups and cool-downs are never skipped, heat is avoided, and setbacks are normalized: if you miss more than two cardio sessions, you simply repeat the week. Progressing to upright modes (upright bike, then flat treadmill/elliptical) happens gradually over months as symptoms allow \u2014 and if you have joint hypermobility, checking in with a physical therapist first helps protect your joints.',
+            'General educational summary only \u2014 always consult your physician or physical therapist before starting a structured training program, especially if new or sudden symptoms appear.'
+          ],
+          takeaways: [
+            'Begin horizontal or seated (recumbent bike, rower, swimming, floor strength) before progressing upright.',
+            'Prioritize lower-body and core strength \u2014 strong leg muscles help pump blood back to the heart.',
+            'If on beta blockers, pace by perceived effort (RPE) rather than heart rate numbers.',
+            'Missed a week? Repeat it calmly \u2014 consistency over months matters more than rushing.'
           ]
         }
       ];
@@ -3350,6 +3618,11 @@
         document.getElementById('statSets').textContent = String(stats.totalSets);
         document.getElementById('statBands').textContent = String(stats.bandsUsed);
         document.getElementById('statAvgEffort').textContent = stats.avgEffort ? stats.avgEffort + ' / 4' : '\u2014';
+        const pct = stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
+        const fillEl = document.getElementById('summaryProgressFill');
+        const pctEl = document.getElementById('summaryProgressPct');
+        if (fillEl) fillEl.style.width = pct + '%';
+        if (pctEl) pctEl.textContent = pct + '%';
         renderNavCounts();
       }
 
@@ -3886,6 +4159,16 @@
           setTimerDuration(e.target.value);
         });
         document.getElementById('timerStartPauseBtn').addEventListener('click', toggleTimer);
+
+        // Spacebar shortcut to start/pause rest timer (ignored while typing)
+        document.addEventListener('keydown', function (e) {
+          if (e.code !== 'Space' || e.metaKey || e.ctrlKey || e.altKey) return;
+          const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+          if (tag === 'input' || tag === 'textarea' || tag === 'select' || tag === 'button' || tag === 'a') return;
+          if (document.querySelector('.modal-backdrop.open')) return;
+          e.preventDefault();
+          toggleTimer();
+        });
         document.getElementById('timerResetBtn').addEventListener('click', function () {
           setTimerDuration(state.timer.totalSeconds);
         });
@@ -4284,6 +4567,36 @@
             ].map(csvCell).join(',');
           });
           downloadFile(slugify(state.tracker.sessionTitle) + '.csv', [headers.join(',')].concat(rows).join('\n'), 'text/csv');
+        });
+
+        document.getElementById('copySummaryBtn').addEventListener('click', function () {
+          const stats = computeStats(state.tracker.moves);
+          const check = getTodayCheck();
+          const lines = [
+            'SnackSteady Session — ' + (state.tracker.sessionTitle || 'Untitled Movement Snack'),
+            'Date: ' + getTodayKey(),
+            'Progress: ' + stats.completed + '/' + stats.total + ' moves | ' + stats.totalSets + ' sets | ' + stats.bandsUsed + ' bands | Avg Effort: ' + (stats.avgEffort ? stats.avgEffort + '/4' : '—'),
+            'Daily Check: ' + check.hydration + ' cups water | ' + check.electrolytes + ' electrolytes | ' + check.meals + ' small meals | Energy: ' + (check.energy ? check.energy + '/4' : '—')
+          ];
+          if (state.tracker.sessionTags && state.tracker.sessionTags.length) {
+            lines.push('Tags: ' + state.tracker.sessionTags.join(', '));
+          }
+          lines.push('', 'Moves:');
+          state.tracker.moves.forEach(function (m) {
+            const mark = m.completed ? '[x]' : '[ ]';
+            const detail = [m.sets ? m.sets + 'x' + (m.reps || '?') : '', m.useBand ? (m.bandLevel || 'Band') : '', m.effort ? 'Effort ' + m.effort + '/4' : ''].filter(Boolean).join(' · ');
+            lines.push(mark + ' ' + (m.timestamp ? m.timestamp + ' ' : '') + (m.name || 'Move') + (detail ? ' (' + detail + ')' : ''));
+          });
+          const text = lines.join('\n');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              showToast('Session summary copied to clipboard.', 'ok');
+            }).catch(function () {
+              showToast('Could not copy automatically — try Export JSON/CSV.', 'err');
+            });
+          } else {
+            showToast('Clipboard API unavailable — try Export JSON/CSV.', 'err');
+          }
         });
 
         document.getElementById('exportAllLogsBtn').addEventListener('click', function () {
