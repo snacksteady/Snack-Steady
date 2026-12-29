@@ -1,0 +1,17 @@
+{
+  "name": "SnackSteady — Movement Snacks & Pacing Hub",
+  "short_name": "SnackSteady",
+  "description": "A calm, energy-first micro-workout tracker and pacing hub. Track your spoons, sodium, hydration, and small meals.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f1412",
+  "theme_color": "#0f1412",
+  "icons": [
+    {
+      "src": "images/hero-calm.jpg",
+      "sizes": "1200x675",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
