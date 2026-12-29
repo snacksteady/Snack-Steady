@@ -1,0 +1,4546 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SnackSteady — Micro-Workout Video Tracker &amp; Pacing Hub</title>
+  <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%230f1412%22%2F%3E%3Cpath%20d%3D%22M%2018%2059%20C%2019%2035%2C%2039%2018%2C%2082%2014%20C%2082%2028%2C%2072%2047%2C%2056%2050%20C%2044%2052%2C%2033%2044%2C%2018%2059%20Z%22%20fill%3D%22%235EC49A%22%2F%3E%3Cpath%20d%3D%22M%2013%2083%20C%2015%2076%2C%2018%2070%2C%2021%2065%20C%2034%2052%2C%2046%2058%2C%2059%2055%20C%2072%2052%2C%2079%2044%2C%2082%2037%20C%2079%2060%2C%2062%2077%2C%2038%2078%20C%2031%2078%2C%2025%2076%2C%2022%2074%20C%2019%2079%2C%2018%2083%2C%2017%2085%20Z%22%20fill%3D%22%235EC49A%22%2F%3E%3C%2Fsvg%3E" />
+  <style>
+    /* ===========================
+       THEME & DESIGN TOKENS
+       =========================== */
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --radius-full: 9999px;
+
+      --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-base: 220ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0f1412;
+      --bg-elevated: #151c19;
+      --surface: #1b2420;
+      --surface-hover: #212c27;
+      --surface-sunken: #121815;
+      --border: rgba(226, 238, 232, 0.11);
+      --border-strong: rgba(226, 238, 232, 0.2);
+
+      --text: #edf4f0;
+      --text-secondary: #a4b5ad;
+      --text-muted: #768880;
+
+      --accent: #5EC49A;
+      --accent-hover: #72cfa8;
+      --accent-soft: rgba(94, 196, 154, 0.14);
+      --accent-border: rgba(94, 196, 154, 0.35);
+      --accent-ink: #0b2419;
+
+      --coral: #F07167;
+      --coral-soft: rgba(240, 113, 103, 0.14);
+      --coral-border: rgba(240, 113, 103, 0.38);
+
+      --yellow: #FACC15;
+      --yellow-soft: rgba(250, 204, 21, 0.16);
+      --dot-empty: rgba(226, 238, 232, 0.16);
+
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.42);
+      --shadow-lg: 0 20px 56px rgba(0, 0, 0, 0.56);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f7f5;
+      --bg-elevated: #ffffff;
+      --surface: #ffffff;
+      --surface-hover: #f1f6f3;
+      --surface-sunken: #ebf0ed;
+      --border: rgba(20, 42, 33, 0.11);
+      --border-strong: rgba(20, 42, 33, 0.2);
+
+      --text: #14221c;
+      --text-secondary: #43574e;
+      --text-muted: #687c73;
+
+      --accent: #2E8562;
+      --accent-hover: #246d4f;
+      --accent-soft: rgba(46, 133, 98, 0.1);
+      --accent-border: rgba(46, 133, 98, 0.32);
+      --accent-ink: #ffffff;
+
+      --coral: #C8463E;
+      --coral-soft: rgba(200, 70, 62, 0.1);
+      --coral-border: rgba(200, 70, 62, 0.32);
+
+      --yellow: #EAB308;
+      --yellow-soft: rgba(234, 179, 8, 0.14);
+      --dot-empty: rgba(20, 42, 33, 0.16);
+
+      --shadow-sm: 0 1px 4px rgba(15, 32, 24, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 32, 24, 0.08);
+      --shadow-lg: 0 18px 48px rgba(15, 32, 24, 0.16);
+    }
+
+    /* ===========================
+       BASE RESET
+       =========================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background var(--transition-base), color var(--transition-base);
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ===========================
+       HEADER & NAVIGATION
+       =========================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-text p {
+      margin: 1px 0 0;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-full);
+      background: var(--surface-sunken);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--accent-border);
+      color: var(--text);
+    }
+
+    .nav-bar {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 16px 10px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: var(--radius-full);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all var(--transition-fast);
+    }
+
+    .nav-tab:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .nav-tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .nav-count {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: var(--radius-full);
+      background: var(--surface-sunken);
+      color: var(--text-muted);
+    }
+
+    .nav-tab.active .nav-count {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    /* ===========================
+       MAIN LAYOUT & PANELS
+       =========================== */
+    .main-container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+      flex: 1;
+    }
+
+    .view-panel {
+      display: none;
+      animation: fadeIn 180ms ease-out;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    .section-head p {
+      margin: 4px 0 0;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      max-width: 68ch;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ===========================
+       BUTTONS & BADGES
+       =========================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-sunken);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+      transition: all var(--transition-fast);
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-coral {
+      background: var(--coral-soft);
+      border-color: var(--coral-border);
+      color: var(--coral);
+    }
+
+    .btn-coral:hover {
+      background: var(--coral);
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-icon {
+      padding: 6px;
+      width: 30px;
+      height: 30px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .chip {
+      padding: 6px 13px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all var(--transition-fast);
+    }
+
+    .chip:hover {
+      border-color: var(--accent-border);
+      color: var(--text);
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .badge-sage {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .badge-coral {
+      background: var(--coral-soft);
+      color: var(--coral);
+      border: 1px solid var(--coral-border);
+    }
+
+    .badge-yellow {
+      background: var(--yellow-soft);
+      color: var(--yellow);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+    }
+
+    .badge-neutral {
+      background: var(--surface-sunken);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    /* ===========================
+       FORM INPUTS
+       =========================== */
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-sunken);
+      color: var(--text);
+      font-size: 0.88rem;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 92px;
+      line-height: 1.45;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    /* ===========================
+       TAB 1: VIDEO TRACKER
+       =========================== */
+    .video-setup-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 860px) {
+      .video-setup-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .url-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .url-row .input {
+      flex: 1 1 220px;
+    }
+
+    .honest-note {
+      margin: 10px 0 0;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-sunken);
+      border-left: 3px solid var(--accent);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .url-status {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .url-status.ok { color: var(--accent); }
+    .url-status.err { color: var(--coral); }
+
+    .video-preview-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--surface-sunken);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-preview-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .video-placeholder {
+      padding: 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      max-width: 340px;
+    }
+
+    .video-placeholder h3 {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .video-placeholder p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .preview-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    /* Summary Bar */
+    .summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .summary-stats {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      min-width: 72px;
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-value.accent { color: var(--accent); }
+    .stat-value.yellow { color: var(--yellow); }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 2px;
+    }
+
+    .summary-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Session Title Row */
+    .session-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .session-title-input {
+      flex: 1 1 240px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+    }
+
+    .unit-segment {
+      display: inline-flex;
+      background: var(--surface-sunken);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .unit-btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: all var(--transition-fast);
+    }
+
+    .unit-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    /* Move Rows */
+    .moves-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .move-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      transition: border-color var(--transition-fast), opacity var(--transition-fast), background var(--transition-fast);
+    }
+
+    .move-card.completed {
+      border-color: var(--accent-border);
+      background: linear-gradient(0deg, var(--accent-soft), var(--accent-soft)), var(--surface);
+    }
+
+    .move-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .move-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      background: var(--surface-sunken);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: transparent;
+      transition: all var(--transition-fast);
+    }
+
+    .move-card.completed .move-check {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .ts-badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-sunken);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ts-badge.empty {
+      color: var(--text-muted);
+    }
+
+    .move-name-input {
+      flex: 1;
+      min-width: 120px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 4px 8px;
+      color: var(--text);
+    }
+
+    .move-name-input:hover,
+    .move-name-input:focus {
+      background: var(--surface-sunken);
+      border-color: var(--border);
+      outline: none;
+    }
+
+    .move-card.completed .move-name-input {
+      text-decoration: line-through;
+      opacity: 0.8;
+    }
+
+    .move-controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .inline-stepper {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .inline-stepper .input {
+      text-align: center;
+      padding: 7px 6px;
+    }
+
+    .stepper-btn {
+      width: 30px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-sunken);
+      font-weight: 700;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stepper-btn:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .weight-wrap {
+      display: flex;
+      gap: 4px;
+    }
+
+    .weight-wrap .input {
+      flex: 1;
+      min-width: 60px;
+      padding: 7px 8px;
+    }
+
+    .unit-pill-btn {
+      padding: 0 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-sunken);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .unit-pill-btn:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    /* Band Toggle & Dropdown */
+    .band-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .band-toggle-btn {
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-sunken);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      transition: all var(--transition-fast);
+    }
+
+    .band-toggle-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    /* Effort 1-4 Dots */
+    .effort-meter {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+    }
+
+    .effort-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      background: var(--dot-empty);
+      padding: 0;
+      transition: transform var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .effort-dot:hover {
+      transform: scale(1.12);
+    }
+
+    .effort-dot.filled {
+      background: var(--yellow);
+      border-color: var(--yellow);
+      box-shadow: 0 0 0 2px var(--yellow-soft);
+    }
+
+    .effort-dot.ceiling-dot.filled {
+      box-shadow: 0 0 0 2px var(--coral-border);
+    }
+
+    .effort-text {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .effort-text.ceiling {
+      color: var(--coral);
+    }
+
+    .move-notes-row {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .move-notes-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      color: var(--text-secondary);
+    }
+
+    .empty-state h3 {
+      margin: 8px 0 6px;
+      color: var(--text);
+      font-size: 1.05rem;
+    }
+
+    .empty-state p {
+      margin: 0 auto 14px;
+      max-width: 48ch;
+      font-size: 0.88rem;
+    }
+
+    /* ===========================
+       TAB 2: FEATURED WORKOUTS
+       =========================== */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .workout-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .workout-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-border);
+      box-shadow: var(--shadow-md);
+    }
+
+    .workout-card h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 750;
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+    }
+
+    .workout-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .workout-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pacing-box {
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--coral-soft);
+      border: 1px solid var(--coral-border);
+      font-size: 0.8rem;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .pacing-box strong {
+      color: var(--coral);
+    }
+
+    .workout-moves-preview {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .workout-moves-preview li {
+      margin-bottom: 3px;
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ===========================
+       TAB 3: ARTICLES & GUIDES
+       =========================== */
+    .article-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .article-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-border);
+      box-shadow: var(--shadow-md);
+    }
+
+    .article-art {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--surface-sunken);
+      border-bottom: 1px solid var(--border);
+      display: block;
+      overflow: hidden;
+    }
+
+    .article-art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .article-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
+    }
+
+    .article-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .article-card h3 {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 750;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+    }
+
+    .article-card p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .article-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    /* ===========================
+       TAB 4: MY LOG
+       =========================== */
+    .log-toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .log-search {
+      flex: 1 1 240px;
+      max-width: 420px;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .log-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color var(--transition-fast);
+    }
+
+    .log-card:hover {
+      border-color: var(--accent-border);
+    }
+
+    .log-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .log-card-title {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 750;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .log-date {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .log-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .log-metric strong {
+      color: var(--text);
+    }
+
+    .mini-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      vertical-align: middle;
+      margin-left: 4px;
+    }
+
+    .mini-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--dot-empty);
+      display: inline-block;
+    }
+
+    .mini-dot.filled {
+      background: var(--yellow);
+    }
+
+    .log-details {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-strong);
+      overflow-x: auto;
+    }
+
+    .log-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .log-table th, .log-table td {
+      text-align: left;
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .log-table th {
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* ===========================
+       MODALS
+       =========================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(6, 10, 8, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 150ms ease-out;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-dialog.narrow {
+      max-width: 460px;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 750;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      line-height: 1.65;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--bg-elevated);
+    }
+
+    .reader-art {
+      width: 100%;
+      aspect-ratio: 21 / 9;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .reader-art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .reader-title {
+      margin: 8px 0 6px;
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .reader-body p {
+      margin: 0 0 14px;
+      color: var(--text);
+      font-size: 0.96rem;
+    }
+
+    .takeaways-box {
+      margin: 18px 0;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+    }
+
+    .takeaways-box h4 {
+      margin: 0 0 8px;
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .takeaways-box ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.9rem;
+    }
+
+    .takeaways-box li {
+      margin-bottom: 5px;
+    }
+
+    .edu-note {
+      margin-top: 16px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-sunken);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-field {
+      margin-bottom: 12px;
+    }
+
+    /* ===========================
+       TOAST
+       =========================== */
+    .toast-region {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast {
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: fadeIn 160ms ease-out;
+    }
+
+    .toast.coral {
+      border-color: var(--coral-border);
+    }
+
+    .site-footer {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+
+    /* ===========================
+       SNACKSTEADY UPGRADE STYLES
+       =========================== */
+    .daily-check-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .daily-check-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .daily-check-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 750;
+      color: var(--text);
+      flex-wrap: wrap;
+    }
+
+    .daily-check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .check-tile {
+      background: var(--surface-sunken);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .check-tile-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .check-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .check-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      min-width: 28px;
+      text-align: center;
+    }
+
+    .rest-timer-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .rest-timer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .timer-readout {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent);
+      min-width: 64px;
+    }
+
+    .timer-readout.done {
+      color: var(--yellow);
+    }
+
+    .timer-presets {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .timer-preset-btn {
+      padding: 5px 10px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: var(--surface-sunken);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      transition: all var(--transition-fast);
+    }
+
+    .timer-preset-btn:hover,
+    .timer-preset-btn.active {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .timer-progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: var(--radius-full);
+      background: var(--surface-sunken);
+      overflow: hidden;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .timer-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: var(--radius-full);
+      transition: width 250ms linear;
+    }
+
+    .timer-progress-fill.done {
+      background: var(--yellow);
+    }
+
+    .session-tags-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag-pill {
+      padding: 5px 11px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      transition: all var(--transition-fast);
+    }
+
+    .tag-pill:hover {
+      border-color: var(--accent-border);
+      color: var(--text);
+    }
+
+    .tag-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .tag-pill.active.flare {
+      background: var(--coral-soft);
+      border-color: var(--coral-border);
+      color: var(--coral);
+    }
+
+    .set-logs-wrap {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-sunken);
+      border: 1px solid var(--border);
+    }
+
+    .set-logs-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .set-log-row {
+      display: grid;
+      grid-template-columns: 58px 1fr 1fr 1.2fr 32px;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .set-num {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    @media (max-width: 600px) {
+      .set-log-row {
+        grid-template-columns: 48px 1fr 1fr;
+      }
+      .set-log-row .set-band-select {
+        grid-column: 1 / 3;
+      }
+    }
+
+    .recent-checks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .recent-check-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .recent-check-date {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .recent-check-stats {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+
+    @media (max-width: 520px) {
+      .header-inner { padding: 10px 12px; }
+      .main-container { padding: 14px 12px 56px; }
+      .summary-bar { padding: 12px; }
+      .summary-stats { gap: 12px; }
+      .card { padding: 14px; }
+      .move-card { padding: 12px; }
+      .move-top { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 100 100" fill="none">
+            <path d="M 18 59 C 19 35, 39 18, 82 14 C 82 28, 72 47, 56 50 C 44 52, 33 44, 18 59 Z" fill="var(--accent)"/>
+            <path d="M 13 83 C 15 76, 18 70, 21 65 C 34 52, 46 58, 59 55 C 72 52, 79 44, 82 37 C 79 60, 62 77, 38 78 C 31 78, 25 76, 22 74 C 19 79, 18 83, 17 85 Z" fill="var(--accent)"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>SnackSteady</h1>
+          <p>Micro-dose workouts &middot; Bands &middot; POTS/EDS pacing</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="themeToggleBtn" class="theme-toggle" type="button" aria-label="Toggle dark and light mode">
+          <span id="themeIcon" aria-hidden="true">&#9789;</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-bar" role="tablist" aria-label="Primary navigation">
+      <button class="nav-tab active" role="tab" aria-selected="true" data-tab="tracker" id="tab-btn-tracker" type="button">
+        <span>Video Tracker</span>
+        <span class="nav-count" id="navMovesCount">0</span>
+      </button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-tab="workouts" id="tab-btn-workouts" type="button">
+        <span>Featured Workouts</span>
+        <span class="nav-count">6</span>
+      </button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-tab="articles" id="tab-btn-articles" type="button">
+        <span>Articles &amp; Guides</span>
+        <span class="nav-count" id="navArticlesCount">10</span>
+      </button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-tab="log" id="tab-btn-log" type="button">
+        <span>My Log</span>
+        <span class="nav-count" id="navLogCount">1</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="main-container">
+    <!-- ===========================
+         VIEW 1: VIDEO TRACKER
+         =========================== -->
+    <section id="view-tracker" class="view-panel active" role="tabpanel" aria-labelledby="tab-btn-tracker">
+      <div class="section-head">
+        <div>
+          <h2>Drop in a workout video</h2>
+          <p>Paste a YouTube link and its chapter timestamps to build a paced, band-aware move list you can stop early, resume later, and log to your history.</p>
+        </div>
+        <button id="loadDemoBtn" class="btn btn-primary" type="button">Load Demo Video</button>
+      </div>
+
+      <!-- Daily SnackSteady Check Strip -->
+      <div class="daily-check-card" aria-label="Today's SnackSteady Check">
+        <div class="daily-check-header">
+          <div class="daily-check-title">
+            <span class="badge badge-sage" id="todayDateBadge">Today</span>
+            <span>Today&rsquo;s SnackSteady Check</span>
+            <span id="dailyCheckSummaryText" style="font-size:0.78rem; color:var(--text-muted); font-weight:600;"></span>
+          </div>
+          <button id="toggleDailyCheckBtn" class="btn btn-ghost btn-sm" type="button">Collapse</button>
+        </div>
+        <div id="dailyCheckBody" class="daily-check-grid">
+          <div class="check-tile">
+            <span class="check-tile-label">Hydration (cups)</span>
+            <div class="check-stepper">
+              <button type="button" class="stepper-btn" data-check-action="dec" data-check-field="hydration" aria-label="Decrease hydration">&minus;</button>
+              <span class="check-value" id="checkHydrationVal">0</span>
+              <button type="button" class="stepper-btn" data-check-action="inc" data-check-field="hydration" aria-label="Increase hydration">+</button>
+            </div>
+          </div>
+          <div class="check-tile">
+            <span class="check-tile-label">Electrolytes</span>
+            <div class="check-stepper">
+              <button type="button" class="stepper-btn" data-check-action="dec" data-check-field="electrolytes" aria-label="Decrease electrolytes">&minus;</button>
+              <span class="check-value" id="checkElectrolytesVal">0</span>
+              <button type="button" class="stepper-btn" data-check-action="inc" data-check-field="electrolytes" aria-label="Increase electrolytes">+</button>
+            </div>
+          </div>
+          <div class="check-tile">
+            <span class="check-tile-label">Small Plant Meals</span>
+            <div class="check-stepper">
+              <button type="button" class="stepper-btn" data-check-action="dec" data-check-field="meals" aria-label="Decrease small meals">&minus;</button>
+              <span class="check-value" id="checkMealsVal">0</span>
+              <button type="button" class="stepper-btn" data-check-action="inc" data-check-field="meals" aria-label="Increase small meals">+</button>
+            </div>
+          </div>
+          <div class="check-tile">
+            <span class="check-tile-label">Daily Energy (1&ndash;4)</span>
+            <div class="effort-meter" id="dailyEnergyDots" style="min-height:34px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="video-setup-grid">
+        <!-- Left: URL + Chapters input -->
+        <div class="card">
+          <label class="field-label" for="youtubeUrlInput">YouTube Video URL</label>
+          <div class="url-row">
+            <input
+              id="youtubeUrlInput"
+              class="input"
+              type="url"
+              placeholder="https://www.youtube.com/watch?v=... or youtu.be/..."
+              autocomplete="off"
+            />
+            <button id="previewUrlBtn" class="btn" type="button">Preview</button>
+          </div>
+          <div id="urlStatus" class="url-status" aria-live="polite"></div>
+
+          <p class="honest-note">
+            Paste chapters or timestamps below (or click Load Demo Video) to build your move list right in the browser. Auto-extracting transcripts from a link alone can be wired up via a small serverless backend when deployed to a host.
+          </p>
+
+          <div style="margin-top: 14px;">
+            <label class="field-label" for="chaptersInput">YouTube Chapters, Timestamps, or Move Lines</label>
+            <textarea
+              id="chaptersInput"
+              class="textarea"
+              placeholder="0:00 Warmup &amp; Breath&#10;1:30 Seated Row (Bands)&#10;3:00 Glute Bridge&#10;4:30 Gentle Shoulder External Rotation"
+            ></textarea>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+            <button id="buildTrackerBtn" class="btn btn-primary" type="button">Build Tracker from Video</button>
+            <button id="appendMovesBtn" class="btn" type="button">Append to Current List</button>
+            <button id="clearInputsBtn" class="btn btn-ghost btn-sm" type="button">Clear Inputs</button>
+          </div>
+        </div>
+
+        <!-- Right: Video Preview -->
+        <div class="card" style="display:flex; flex-direction:column;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; gap:8px;">
+            <span class="field-label" style="margin:0;">Video Preview</span>
+            <button id="toggleEmbedBtn" class="btn btn-sm btn-ghost" type="button" style="display:none;">Use Fallback Card</button>
+          </div>
+          <div id="videoPreviewWrap" class="video-preview-wrap">
+            <!-- Populated by JS -->
+          </div>
+          <div class="preview-meta">
+            <span id="previewCaption">No video loaded yet &mdash; paste a link or click Load Demo Video.</span>
+            <a id="openYouTubeLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none; font-weight:600;">Open on YouTube &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Bar -->
+      <div class="summary-bar" aria-label="Session summary">
+        <div class="summary-stats">
+          <div class="stat-item">
+            <span class="stat-value accent" id="statCompleted">0 / 0</span>
+            <span class="stat-label">Moves Done</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value" id="statSets">0</span>
+            <span class="stat-label">Sets Logged</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value" id="statBands">0</span>
+            <span class="stat-label">Bands Used</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value yellow" id="statAvgEffort">&mdash;</span>
+            <span class="stat-label">Avg Effort (1&ndash;4)</span>
+          </div>
+        </div>
+        <div class="summary-actions">
+          <button id="saveSessionBtn" class="btn btn-primary" type="button">Save Session to Log</button>
+          <button id="exportJsonBtn" class="btn btn-sm" type="button">Export JSON</button>
+          <button id="exportCsvBtn" class="btn btn-sm" type="button">Export CSV</button>
+        </div>
+      </div>
+
+      <!-- Rest / Pacing Timer -->
+      <div class="rest-timer-bar" aria-label="Rest and pacing timer">
+        <div class="rest-timer-top">
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <span class="field-label" style="margin:0;">Rest / Pacing Timer</span>
+            <span id="timerReadout" class="timer-readout">01:00</span>
+            <div class="timer-presets">
+              <button type="button" class="timer-preset-btn" data-timer-preset="30">30s</button>
+              <button type="button" class="timer-preset-btn active" data-timer-preset="60">60s</button>
+              <button type="button" class="timer-preset-btn" data-timer-preset="90">90s</button>
+              <button type="button" class="timer-preset-btn" data-timer-preset="120">2m</button>
+              <input id="timerCustomInput" class="input" type="number" min="5" max="900" value="60" style="width:72px; padding:4px 8px; font-size:0.78rem;" aria-label="Custom rest seconds" title="Custom seconds" />
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <button id="timerChimeBtn" class="btn btn-sm btn-ghost" type="button" aria-pressed="true" title="Toggle soft completion chime">&#128276; Chime On</button>
+            <button id="timerStartPauseBtn" class="btn btn-primary btn-sm" type="button">Start</button>
+            <button id="timerResetBtn" class="btn btn-sm" type="button">Reset</button>
+          </div>
+        </div>
+        <div class="timer-progress-track">
+          <div id="timerProgressFill" class="timer-progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Session Toolbar -->
+      <div class="session-toolbar">
+        <input
+          id="sessionTitleInput"
+          class="session-title-input"
+          type="text"
+          value="Untitled Movement Snack"
+          aria-label="Session title"
+        />
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div class="unit-segment" role="group" aria-label="Global weight unit">
+            <button id="globalLbBtn" class="unit-btn active" type="button">lb</button>
+            <button id="globalKgBtn" class="unit-btn" type="button">kg</button>
+          </div>
+          <button id="addMoveBtn" class="btn" type="button">+ Add Move</button>
+          <button id="clearTrackerBtn" class="btn btn-ghost btn-sm" type="button">Reset List</button>
+        </div>
+      </div>
+
+      <!-- Session Tags -->
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <span class="field-label" style="margin:0; margin-right:2px;">Session Tags:</span>
+        <div id="trackerSessionTags" class="session-tags-wrap"></div>
+      </div>
+
+      <!-- Moves List -->
+      <div id="movesList" class="moves-list"></div>
+    </section>
+
+    <!-- ===========================
+         VIEW 2: FEATURED WORKOUTS
+         =========================== -->
+    <section id="view-workouts" class="view-panel" role="tabpanel" aria-labelledby="tab-btn-workouts">
+      <div class="section-head">
+        <div>
+          <h2>Featured Workouts</h2>
+          <p>Curated small-dose routines designed for gentle starts, resistance bands, seated/floor positions, and joint-friendly stability. Click any workout to load it directly into the Video Tracker.</p>
+        </div>
+      </div>
+
+      <div id="workoutFilters" class="chip-row" role="group" aria-label="Filter featured workouts"></div>
+      <div id="workoutsGrid" class="cards-grid"></div>
+    </section>
+
+    <!-- ===========================
+         VIEW 3: ARTICLES & GUIDES
+         =========================== -->
+    <section id="view-articles" class="view-panel" role="tabpanel" aria-labelledby="tab-btn-articles">
+      <div class="section-head">
+        <div>
+          <h2>Articles &amp; Guides</h2>
+          <p>Practical reads on micro-dose training, POTS &amp; EDS-friendly pacing, resistance bands, and steady energy with smaller whole-food plant-based meals.</p>
+        </div>
+        <button id="openDraftArticleBtn" class="btn btn-primary" type="button">+ Draft / Import Article</button>
+      </div>
+
+      <div class="log-toolbar" style="margin-bottom: 12px;">
+        <input
+          id="articleSearchInput"
+          class="input log-search"
+          type="search"
+          placeholder="Search articles by keyword, topic, or takeaway..."
+          aria-label="Search articles and guides"
+        />
+        <span id="articleResultCount" style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">10 articles</span>
+      </div>
+
+      <div id="articleFilters" class="chip-row" role="group" aria-label="Filter articles"></div>
+      <div id="articlesGrid" class="cards-grid"></div>
+    </section>
+
+    <!-- ===========================
+         VIEW 4: MY LOG
+         =========================== -->
+    <section id="view-log" class="view-panel" role="tabpanel" aria-labelledby="tab-btn-log">
+      <div class="section-head">
+        <div>
+          <h2>My Log</h2>
+          <p>Review past paced sessions, inspect move-by-move band and effort notes, or reload any session into the tracker to repeat or adapt it.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="exportAllLogsBtn" class="btn btn-sm" type="button">Export Log JSON</button>
+        </div>
+      </div>
+
+      <div id="recentChecksWrap" style="margin-bottom:18px;">
+        <span class="field-label" style="margin-bottom:8px;">Recent SnackSteady Daily Checks</span>
+        <div id="recentChecksGrid" class="recent-checks-grid"></div>
+      </div>
+
+      <div class="log-toolbar" style="margin-bottom:10px;">
+        <input
+          id="logSearchInput"
+          class="input log-search"
+          type="search"
+          placeholder="Search sessions, moves, bands, tags, or notes..."
+          aria-label="Search workout log"
+        />
+        <span id="logResultCount" style="font-size:0.82rem; color:var(--text-muted); font-weight:600;"></span>
+      </div>
+
+      <div id="logTagFilters" class="chip-row" role="group" aria-label="Filter logs by session tag"></div>
+
+      <div id="logList" class="log-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span><strong>SnackSteady</strong> &mdash; Client-side workout tracker &amp; pacing hub. All data stays in your browser&rsquo;s localStorage.</span>
+    <span>Stop-early friendly &middot; General educational content only, not individualized medical advice.</span>
+  </footer>
+
+  <!-- ARTICLE READER MODAL -->
+  <div id="articleModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="readerModalHeading">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="readerModalHeading">Article</h3>
+        <button id="closeArticleModalBtn" class="btn btn-ghost btn-sm" type="button" aria-label="Close article reader">&times; Close</button>
+      </div>
+      <div id="articleModalBody" class="modal-body"></div>
+      <div class="modal-footer">
+        <button id="deleteCustomArticleBtn" class="btn btn-coral btn-sm" type="button" style="display:none; margin-right:auto;">Delete Draft</button>
+        <button id="readerDoneBtn" class="btn btn-primary btn-sm" type="button">Done Reading</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAFT / IMPORT ARTICLE MODAL -->
+  <div id="draftModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="draftModalHeading">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="draftModalHeading">Draft / Import Article</h3>
+        <button id="closeDraftModalBtn" class="btn btn-ghost btn-sm" type="button" aria-label="Close draft modal">&times; Close</button>
+      </div>
+      <form id="draftArticleForm" class="modal-body">
+        <div class="form-field">
+          <label class="field-label" for="draftTitle">Title</label>
+          <input id="draftTitle" class="input" type="text" required placeholder="e.g., 5 Easy Band Anchors for Seated Upper-Body Days" />
+        </div>
+        <div class="form-grid">
+          <div>
+            <label class="field-label" for="draftCategory">Primary Category</label>
+            <select id="draftCategory" class="select">
+              <option value="Micro-Workouts">Micro-Workouts</option>
+              <option value="POTS &amp; EDS Pacing">POTS &amp; EDS Pacing</option>
+              <option value="Whole-Food Plant-Based">Whole-Food Plant-Based</option>
+              <option value="Small Meals &amp; Energy">Small Meals &amp; Energy</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="draftReadTime">Reading Time (min)</label>
+            <input id="draftReadTime" class="input" type="number" min="1" max="60" value="4" />
+          </div>
+        </div>
+        <div class="form-field">
+          <label class="field-label" for="draftArtPreset">Artwork Theme</label>
+          <select id="draftArtPreset" class="select">
+            <option value="snacks">Sage Clock &amp; Micro-Dose Blocks</option>
+            <option value="pacing">Calm Wave &amp; Pacing Ceiling</option>
+            <option value="wfpb">Whole-Food Plant-Based Bowl</option>
+            <option value="tracker">Video Chapters &amp; Band Tracker</option>
+            <option value="bands">Resistance Bands &amp; Control Curve</option>
+            <option value="hydration">Hydration Glass &amp; Mineral Drops</option>
+            <option value="minisnacks">Mini Plant-Based Snack Trio</option>
+            <option value="ceiling">1-to-4 Effort Ceiling Meter</option>
+            <option value="breath">Calm Breath &amp; Mobility Circles</option>
+            <option value="flareday">Flare-Day Floor &amp; Chair Menu</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="field-label" for="draftExcerpt">Short Summary</label>
+          <input id="draftExcerpt" class="input" type="text" required placeholder="One-sentence preview shown on the article card." />
+        </div>
+        <div class="form-field">
+          <label class="field-label" for="draftBody">Article Body (blank line separates paragraphs)</label>
+          <textarea id="draftBody" class="textarea" style="min-height:140px;" required placeholder="Paste or write your article text here..."></textarea>
+        </div>
+        <div class="form-field" style="margin-bottom:0;">
+          <label class="field-label" for="draftTakeaways">Key Takeaways (one per line, optional)</label>
+          <textarea id="draftTakeaways" class="textarea" style="min-height:76px;" placeholder="Start with 1 easy set and check how you feel.&#10;Use seated positions on high-symptom days."></textarea>
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button id="cancelDraftBtn" class="btn btn-ghost btn-sm" type="button">Cancel</button>
+        <button id="saveDraftBtn" class="btn btn-primary btn-sm" type="submit" form="draftArticleForm">Save to Articles &amp; Guides</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL (in-page replacement for confirm()) -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-dialog narrow">
+      <div class="modal-header">
+        <h3 id="confirmTitle">Confirm Action</h3>
+        <button id="closeConfirmBtn" class="btn btn-ghost btn-sm" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="margin:0; font-size:0.94rem; color:var(--text-secondary);"></p>
+      </div>
+      <div class="modal-footer">
+        <button id="confirmCancelBtn" class="btn btn-sm" type="button">Cancel</button>
+        <button id="confirmOkBtn" class="btn btn-coral btn-sm" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST REGION -->
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ===========================
+         STORAGE HELPERS
+         =========================== */
+      const STORAGE_KEYS = {
+        theme: 'snacksteady_theme_v1',
+        tracker: 'snacksteady_tracker_v1',
+        logs: 'snacksteady_logs_v1',
+        customArticles: 'snacksteady_custom_articles_v1',
+        dailyChecks: 'snacksteady_daily_checks_v1'
+      };
+
+      const LEGACY_KEYS = {
+        snacksteady_theme_v1: 'pacedmove_theme_v1',
+        snacksteady_tracker_v1: 'pacedmove_tracker_v1',
+        snacksteady_logs_v1: 'pacedmove_logs_v1',
+        snacksteady_custom_articles_v1: 'pacedmove_custom_articles_v1'
+      };
+
+      function safeRead(key, fallback) {
+        try {
+          let raw = localStorage.getItem(key);
+          if (!raw && LEGACY_KEYS[key]) {
+            raw = localStorage.getItem(LEGACY_KEYS[key]);
+          }
+          if (!raw) return fallback;
+          return JSON.parse(raw);
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function safeWrite(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          /* Ignore quota/sandbox storage errors */
+        }
+      }
+
+      function uid(prefix) {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /* ===========================
+         INLINE SVG ARTWORK LIBRARY
+         =========================== */
+      const ART_SVGS = {
+        snacks: function () {
+          return (
+            '<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five-minute movement snacks illustration">' +
+              '<rect width="640" height="360" fill="var(--surface-sunken)"/>' +
+              '<circle cx="520" cy="70" r="110" fill="var(--accent-soft)"/>' +
+              '<circle cx="110" cy="290" r="95" fill="var(--yellow-soft)"/>' +
+              '<rect x="76" y="88" width="128" height="176" rx="22" fill="var(--surface)" stroke="var(--accent-border)" stroke-width="3"/>' +
+              '<circle cx="140" cy="158" r="36" fill="none" stroke="var(--accent)" stroke-width="5"/>' +
+              '<path d="M140 132 L140 158 L158 168" fill="none" stroke="var(--yellow)" stroke-width="5" stroke-linecap="round"/>' +
+              '<rect x="108" y="216" width="64" height="12" rx="6" fill="var(--accent)"/>' +
+              '<rect x="234" y="128" width="102" height="136" rx="20" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2.5"/>' +
+              '<rect x="256" y="156" width="58" height="16" rx="8" fill="var(--yellow)"/>' +
+              '<rect x="256" y="186" width="44" height="12" rx="6" fill="var(--accent-soft)"/>' +
+              '<rect x="256" y="210" width="52" height="12" rx="6" fill="var(--accent-soft)"/>' +
+              '<rect x="356" y="106" width="102" height="158" rx="20" fill="var(--surface)" stroke="var(--accent-border)" stroke-width="2.5"/>' +
+              '<circle cx="407" cy="162" r="24" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="4"/>' +
+              '<path d="M396 162 L404 170 L419 154" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '<rect x="382" y="206" width="50" height="12" rx="6" fill="var(--coral)"/>' +
+              '<rect x="382" y="228" width="38" height="10" rx="5" fill="var(--border-strong)"/>' +
+              '<rect x="478" y="148" width="90" height="116" rx="20" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2.5"/>' +
+              '<circle cx="508" cy="188" r="9" fill="var(--yellow)"/>' +
+              '<circle cx="534" cy="188" r="9" fill="var(--yellow)"/>' +
+              '<circle cx="508" cy="218" r="9" fill="var(--accent)"/>' +
+              '<circle cx="534" cy="218" r="9" fill="var(--dot-empty)"/>' +
+            '</svg>'
+          );
+        },
+        pacing: function () {
+          return (
+            '<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="POTS and EDS pacing ceiling wave illustration">' +
+              '<rect width="640" height="360" fill="var(--surface-sunken)"/>' +
+              '<line x1="60" y1="118" x2="580" y2="118" stroke="var(--coral)" stroke-width="3" stroke-dasharray="10 8"/>' +
+              '<rect x="438" y="84" width="142" height="26" rx="13" fill="var(--coral-soft)" stroke="var(--coral-border)" stroke-width="2"/>' +
+              '<circle cx="458" cy="97" r="5" fill="var(--coral)"/>' +
+              '<rect x="471" y="93" width="90" height="8" rx="4" fill="var(--coral)"/>' +
+              '<line x1="60" y1="268" x2="580" y2="268" stroke="var(--border-strong)" stroke-width="2"/>' +
+              '<path d="M60 245 C120 245, 130 165, 195 165 C255 165, 275 215, 330 215 C385 215, 405 148, 465 148 C515 148, 535 198, 580 198" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round"/>' +
+              '<path d="M60 245 C120 245, 130 165, 195 165 C255 165, 275 215, 330 215 C385 215, 405 148, 465 148 C515 148, 535 198, 580 198 L580 268 L60 268 Z" fill="var(--accent-soft)"/>' +
+              '<circle cx="195" cy="165" r="11" fill="var(--yellow)" stroke="var(--surface)" stroke-width="3"/>' +
+              '<circle cx="330" cy="215" r="11" fill="var(--accent)" stroke="var(--surface)" stroke-width="3"/>' +
+              '<circle cx="465" cy="148" r="11" fill="var(--yellow)" stroke="var(--surface)" stroke-width="3"/>' +
+              '<rect x="76" y="64" width="110" height="14" rx="7" fill="var(--accent-soft)"/>' +
+              '<circle cx="88" cy="298" r="8" fill="var(--yellow)"/>' +
+              '<circle cx="112" cy="298" r="8" fill="var(--yellow)"/>' +
+              '<circle cx="136" cy="298" r="8" fill="var(--dot-empty)"/>' +
+              '<circle cx="160" cy="298" r="8" fill="var(--dot-empty)"/>' +
+            '</svg>'
+          );
+        },
+        wfpb: function () {
+          return (
+            '<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Whole-food plant-based small frequent meals illustration">' +
+              '<rect width="640" height="360" fill="var(--surface-sunken)"/>' +
+              '<circle cx="320" cy="180" r="138" fill="var(--accent-soft)"/>' +
+              '<path d="M196 196 C196 266, 250 296, 320 296 C390 296, 444 266, 444 196 Z" fill="var(--surface)" stroke="var(--accent-border)" stroke-width="4"/>' +
+              '<rect x="182" y="182" width="276" height="20" rx="10" fill="var(--accent)"/>' +
+              '<circle cx="256" cy="156" r="34" fill="var(--accent)"/>' +
+              '<circle cx="322" cy="136" r="38" fill="var(--yellow)"/>' +
+              '<circle cx="386" cy="158" r="30" fill="var(--coral)"/>' +
+              '<path d="M235 148 Q256 122 276 148" fill="none" stroke="var(--surface)" stroke-width="4" stroke-linecap="round"/>' +
+              '<circle cx="110" cy="126" r="34" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="3"/>' +
+              '<circle cx="110" cy="126" r="18" fill="var(--accent-soft)"/>' +
+              '<circle cx="110" cy="126" r="9" fill="var(--accent)"/>' +
+              '<circle cx="530" cy="126" r="34" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="3"/>' +
+              '<circle cx="530" cy="126" r="18" fill="var(--yellow-soft)"/>' +
+              '<circle cx="530" cy="126" r="9" fill="var(--yellow)"/>' +
+              '<circle cx="530" cy="242" r="28" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="3"/>' +
+              '<circle cx="530" cy="242" r="12" fill="var(--coral)"/>' +
+              '<path d="M148 126 L184 146" stroke="var(--accent-border)" stroke-width="3" stroke-dasharray="5 5"/>' +
+              '<path d="M492 126 L454 146" stroke="var(--yellow)" stroke-width="3" stroke-dasharray="5 5"/>' +
+            '</svg>'
+          );
+        },
+        tracker: function () {
+          return (
+            '<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Video chapters turned into resistance band rep tracker">' +
+              '<rect width="640" height="360" fill="var(--surface-sunken)"/>' +
+              '<rect x="64" y="88" width="230" height="148" rx="18" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="3"/>' +
+              '<circle cx="179" cy="162" r="32" fill="var(--coral-soft)" stroke="var(--coral)" stroke-width="3"/>' +
+              '<polygon points="170,146 196,162 170,178" fill="var(--coral)"/>' +
+              '<rect x="82" y="254" width="194" height="12" rx="6" fill="var(--border-strong)"/>' +
+              '<rect x="82" y="254" width="108" height="12" rx="6" fill="var(--accent)"/>' +
+              '<path d="M308 162 L352 162" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>' +
+              '<path d="M338 148 L354 162 L338 176" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '<rect x="370" y="72" width="206" height="58" rx="14" fill="var(--surface)" stroke="var(--accent-border)" stroke-width="2.5"/>' +
+              '<circle cx="398" cy="101" r="10" fill="var(--accent)"/>' +
+              '<rect x="420" y="92" width="102" height="10" rx="5" fill="var(--text-secondary)"/>' +
+              '<circle cx="542" cy="101" r="6" fill="var(--yellow)"/>' +
+              '<circle cx="558" cy="101" r="6" fill="var(--yellow)"/>' +
+              '<rect x="370" y="148" width="206" height="58" rx="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2.5"/>' +
+              '<circle cx="398" cy="177" r="10" fill="none" stroke="var(--accent)" stroke-width="3"/>' +
+              '<rect x="420" y="168" width="118" height="10" rx="5" fill="var(--text-secondary)"/>' +
+              '<circle cx="542" cy="177" r="6" fill="var(--yellow)"/>' +
+              '<circle cx="558" cy="177" r="6" fill="var(--dot-empty)"/>' +
+              '<rect x="370" y="224" width="206" height="58" rx="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2.5"/>' +
+              '<circle cx="398" cy="253" r="10" fill="none" stroke="var(--coral)" stroke-width="3"/>' +
+              '<rect x="420" y="244" width="88" height="10" rx="5" fill="var(--text-secondary)"/>' +
+              '<circle cx="542" cy="253" r="6" fill="var(--yellow)"/>' +
+              '<circle cx="558" cy="253" r="6" fill="var(--yellow)"/>' +
+            '</svg>'
+          );
+        },
+        bands: function () {
+          return (
+            '<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Resistance bands versus free weights tension curve illustration">' +
+              '<rect width="640" height="360" fill="var(--surface-sunken)"/>' +
+              '<circle cx="150" cy="180" r="110" fill="var(--accent-soft)"/>' +
+              '<rect x="74" y="138" width="176" height="84" rx="42" fill="none" stroke="var(--accent)" stroke-width="18"/>' +
+              '<rect x="108" y="160" width="108" height="40" rx="20" fill="none" stroke="var(--yellow)" stroke-width="8" stroke-dasharray="14 10"/>' +
+              '<line x1="306" y1="74" x2="306" y2="286" stroke="var(--border-strong)" stroke-width="2" stroke-dasharray="6 6"/>' +
+              '<rect x="366" y="128" width="26" height="104" rx="10" fill="var(--coral)"/>' +
+              '<rect x="396" y="148" width="18" height="64" rx="6" fill="var(--coral-soft)" stroke="var(--coral)" stroke-width="2.5"/>' +
+              '<rect x="414" y="170" width="84" height="20" rx="10" fill="var(--text-secondary)"/>' +
+              '<rect x="498" y="148" width="18" height="64" rx="6" fill="var(--coral-soft)" stroke="var(--coral)" stroke-width="2.5"/>' +
+              '<rect x="520" y="128" width="26" height="104" rx="10" fill="var(--coral)"/>' +
+              '<path d="M84 278 Q165 248 246 278" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>' +
+              '<line x1="366" y1="278" x2="546" y2="278" stroke="var(--coral)" stroke-width="4" stroke-linecap="round"/>' +
+              '<circle cx="165" cy="264" r="6" fill="var(--yellow)"/>' +
+            '</svg>'
+          );
+        },
+        hydration: function () {
+          return (
+            '<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hydration glass and steady sipping illustration">' +
+              '<rect width="640" height="360" fill="var(--surface-sunken)"/>' +
+              '<circle cx="320" cy="180" r="134" fill="var(--accent-soft)"/>' +
+              '<path d="M238 88 L402 88 L378 276 Q374 294 354 294 L286 294 Q266 294 262 276 Z" fill="var(--surface)" stroke="var(--accent-border)" stroke-width="4"/>' +
+              '<path d="M254 176 Q290 162 320 176 T386 176 L374 270 Q371 282 356 282 L284 282 Q269 282 266 270 Z" fill="var(--accent)"/>' +
+              '<circle cx="294" cy="222" r="7" fill="var(--surface)" opacity="0.7"/>' +
+              '<circle cx="334" cy="244" r="10" fill="var(--surface)" opacity="0.6"/>' +
+              '<circle cx="348" cy="204" r="5" fill="var(--surface)" opacity="0.75"/>' +
+              '<rect x="350" y="54" width="12" height="126" rx="6" transform="rotate(14 356 117)" fill="var(--yellow)"/>' +
+              '<path d="M168 118 C168 118 190 144 190 158 A22 22 0 1 1 146 158 C146 144 168 118 168 118 Z" fill="var(--coral-soft)" stroke="var(--coral)" stroke-width="3"/>' +
+              '<circle cx="480" cy="136" r="12" fill="var(--yellow)"/>' +
+              '<circle cx="512" cy="166" r="8" fill="var(--accent)"/>' +
+              '<circle cx="478" cy="196" r="10" fill="var(--coral)"/>' +
+              '<circle cx="508" cy="226" r="6" fill="var(--yellow)"/>' +
+            '</svg>'
+          );
+        },
+        minisnacks: function () {
+          return (
+            '<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three mini plant-based snack plates illustration">' +
+              '<rect width="640" height="360" fill="var(--surface-sunken)"/>' +
+              '<circle cx="152" cy="184" r="82" fill="var(--surface)" stroke="var(--accent-border)" stroke-width="4"/>' +
+              '<circle cx="152" cy="184" r="56" fill="var(--accent-soft)"/>' +
+              '<circle cx="136" cy="170" r="18" fill="var(--accent)"/>' +
+              '<circle cx="168" cy="192" r="16" fill="var(--yellow)"/>' +
+              '<circle cx="144" cy="204" r="11" fill="var(--coral)"/>' +
+              '<circle cx="320" cy="156" r="86" fill="var(--surface)" stroke="var(--yellow)" stroke-width="4"/>' +
+              '<circle cx="320" cy="156" r="60" fill="var(--yellow-soft)"/>' +
+              '<rect x="284" y="132" width="42" height="22" rx="11" fill="var(--yellow)"/>' +
+              '<circle cx="342" cy="146" r="16" fill="var(--accent)"/>' +
+              '<circle cx="314" cy="178" r="18" fill="var(--coral)"/>' +
+              '<circle cx="488" cy="184" r="82" fill="var(--surface)" stroke="var(--coral-border)" stroke-width="4"/>' +
+              '<circle cx="488" cy="184" r="56" fill="var(--coral-soft)"/>' +
+              '<circle cx="472" cy="176" r="16" fill="var(--coral)"/>' +
+              '<circle cx="506" cy="174" r="14" fill="var(--accent)"/>' +
+              '<rect x="466" y="198" width="44" height="16" rx="8" fill="var(--yellow)"/>' +
+              '<rect x="116" y="286" width="72" height="10" rx="5" fill="var(--accent)"/>' +
+              '<rect x="284" y="286" width="72" height="10" rx="5" fill="var(--yellow)"/>' +
+              '<rect x="452" y="286" width="72" height="10" rx="5" fill="var(--coral)"/>' +
+            '</svg>'
+          );
+        },
+        ceiling: function () {
+          return (
+            '<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One to four effort pacing ceiling dots illustration">' +
+              '<rect width="640" height="360" fill="var(--surface-sunken)"/>' +
+              '<rect x="92" y="114" width="456" height="132" rx="66" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="3"/>' +
+              '<circle cx="176" cy="180" r="32" fill="var(--yellow)"/>' +
+              '<circle cx="272" cy="180" r="32" fill="var(--yellow)"/>' +
+              '<circle cx="368" cy="180" r="32" fill="var(--yellow)"/>' +
+              '<circle cx="464" cy="180" r="32" fill="var(--coral-soft)" stroke="var(--coral)" stroke-width="5" stroke-dasharray="10 6"/>' +
+              '<rect x="150" y="266" width="244" height="12" rx="6" fill="var(--accent)"/>' +
+              '<rect x="412" y="266" width="104" height="12" rx="6" fill="var(--coral)"/>' +
+              '<path d="M176 90 L176 106 M272 90 L272 106 M368 90 L368 106" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>' +
+              '<path d="M452 72 L476 96 M476 72 L452 96" stroke="var(--coral)" stroke-width="4" stroke-linecap="round"/>' +
+            '</svg>'
+          );
+        },
+        breath: function () {
+          return (
+            '<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Concentric calm breathing and mobility illustration">' +
+              '<rect width="640" height="360" fill="var(--surface-sunken)"/>' +
+              '<circle cx="320" cy="180" r="136" fill="none" stroke="var(--accent-border)" stroke-width="3" stroke-dasharray="10 10"/>' +
+              '<circle cx="320" cy="180" r="102" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="3"/>' +
+              '<circle cx="320" cy="180" r="68" fill="var(--surface)" stroke="var(--yellow)" stroke-width="4"/>' +
+              '<circle cx="320" cy="180" r="30" fill="var(--accent)"/>' +
+              '<path d="M96 180 Q138 140 180 180" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>' +
+              '<path d="M460 180 Q502 220 544 180" fill="none" stroke="var(--yellow)" stroke-width="4" stroke-linecap="round"/>' +
+              '<circle cx="320" cy="44" r="9" fill="var(--yellow)"/>' +
+              '<circle cx="320" cy="316" r="9" fill="var(--coral)"/>' +
+            '</svg>'
+          );
+        },
+        flareday: function () {
+          return (
+            '<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flare-day backup floor and chair menu illustration">' +
+              '<rect width="640" height="360" fill="var(--surface-sunken)"/>' +
+              '<rect x="76" y="198" width="212" height="24" rx="12" fill="var(--accent)"/>' +
+              '<rect x="76" y="232" width="212" height="14" rx="7" fill="var(--accent-soft)" stroke="var(--accent-border)" stroke-width="2"/>' +
+              '<circle cx="122" cy="166" r="24" fill="var(--yellow-soft)" stroke="var(--yellow)" stroke-width="4"/>' +
+              '<path d="M168 182 Q212 138 256 182" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round"/>' +
+              '<rect x="368" y="84" width="196" height="192" rx="20" fill="var(--surface)" stroke="var(--coral-border)" stroke-width="3"/>' +
+              '<rect x="396" y="114" width="22" height="22" rx="6" fill="var(--accent)"/>' +
+              '<rect x="430" y="119" width="106" height="12" rx="6" fill="var(--text-secondary)"/>' +
+              '<rect x="396" y="156" width="22" height="22" rx="6" fill="var(--accent)"/>' +
+              '<rect x="430" y="161" width="90" height="12" rx="6" fill="var(--text-secondary)"/>' +
+              '<rect x="396" y="198" width="22" height="22" rx="6" fill="var(--yellow-soft)" stroke="var(--yellow)" stroke-width="2.5"/>' +
+              '<rect x="430" y="203" width="76" height="12" rx="6" fill="var(--border-strong)"/>' +
+              '<rect x="396" y="240" width="66" height="12" rx="6" fill="var(--coral)"/>' +
+            '</svg>'
+          );
+        }
+      };
+
+      /* ===========================
+         CURATED DATA
+         =========================== */
+      const DEMO_WORKOUT = {
+        title: 'Demo: 10-Min Seated Band & Breath Reset',
+        url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+        chaptersText: [
+          '0:00 Warmup & 4-6 Box Breath',
+          '1:30 Seated Row (Medium Band)',
+          '3:15 Seated Overhead Press (Light Band)',
+          '5:00 Supported Glute Bridge (Floor or Bed)',
+          '6:45 Gentle Shoulder External Rotation',
+          '8:30 Seated Hamstring Stretch & Cool-Down'
+        ].join('\n'),
+        moves: [
+          { timestamp: '0:00', name: 'Warmup & 4-6 Breath', sets: 1, reps: '90s', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: '', effort: 1, notes: 'Relax jaw and shoulders; slow nasal inhale, longer exhale.', completed: true },
+          { timestamp: '1:30', name: 'Seated Row', sets: 2, reps: '10 reps', weight: '', unit: 'lb', useBand: true, bandLevel: 'Medium', bandNote: 'Long flat band around feet', effort: 2, notes: 'Keep elbows tucked and chest tall; pause 1s at the back.', completed: false },
+          { timestamp: '3:15', name: 'Seated Overhead Press', sets: 2, reps: '8 reps', weight: '', unit: 'lb', useBand: true, bandLevel: 'Light', bandNote: 'Stop below shoulder pinch', effort: 2, notes: 'Comfortable range of motion only; exhale as you press.', completed: false },
+          { timestamp: '5:00', name: 'Supported Glute Bridge', sets: 2, reps: '8 reps', weight: '', unit: 'lb', useBand: true, bandLevel: 'Light', bandNote: 'Mini loop above knees', effort: 2, notes: 'Squeeze gently without arching lower back.', completed: false },
+          { timestamp: '6:45', name: 'Shoulder External Rotation', sets: 1, reps: '10/side', weight: '', unit: 'lb', useBand: true, bandLevel: 'Light', bandNote: 'Elbows pinned to ribs', effort: 1, notes: 'Great joint-stability move; keep tension smooth.', completed: false },
+          { timestamp: '8:30', name: 'Seated Hamstring Stretch & Cool-Down', sets: 1, reps: '60s', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: '', effort: 1, notes: 'Sip electrolytes and check heart rate before standing.', completed: false }
+        ]
+      };
+
+      const WORKOUT_CATEGORIES = [
+        'All',
+        '5-Min Micro-Doses',
+        'POTS / Floor & Seated',
+        'EDS / Joint-Friendly',
+        'Bands Only',
+        'Strength'
+      ];
+
+      const FEATURED_WORKOUTS = [
+        {
+          id: 'w_seated_band_reset',
+          title: 'Seated Resistance Band Reset',
+          categories: ['POTS / Floor & Seated', 'Bands Only', 'EDS / Joint-Friendly'],
+          duration: '10 min',
+          dose: '2 \u00d7 5-min snacks',
+          equipment: 'Light\u2013Medium flat band, sturdy chair',
+          pacing: 'Stay seated the entire time. Pause 30\u201345s between moves and stop at effort 2\u20133.',
+          moves: [
+            { timestamp: '0:00', name: 'Seated Thoracic Openers', sets: 1, reps: '6/side', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: '', effort: 1, notes: 'Move smoothly within pain-free range.' },
+            { timestamp: '1:45', name: 'Seated Band Row', sets: 2, reps: '10 reps', weight: '', unit: 'lb', useBand: true, bandLevel: 'Medium', bandNote: 'Wrapped around feet or door anchor', effort: 2, notes: 'Keep neck long; avoid shrugging.' },
+            { timestamp: '4:00', name: 'Seated Chest Press', sets: 2, reps: '10 reps', weight: '', unit: 'lb', useBand: true, bandLevel: 'Light', bandNote: 'Band behind shoulder blades', effort: 2, notes: 'Don\u2019t lock elbows at full extension.' },
+            { timestamp: '6:30', name: 'Seated Band Pull-Apart', sets: 2, reps: '10 reps', weight: '', unit: 'lb', useBand: true, bandLevel: 'Light', bandNote: 'Soft bend in elbows', effort: 2, notes: 'Control the return slowly.' },
+            { timestamp: '8:30', name: 'Seated Calf Pumps & Breath', sets: 1, reps: '60s', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: '', effort: 1, notes: 'Helps venous return before standing up.' }
+          ]
+        },
+        {
+          id: 'w_floor_pots_flow',
+          title: 'Floor-First POTS-Friendly Flow',
+          categories: ['POTS / Floor & Seated', 'EDS / Joint-Friendly'],
+          duration: '12 min',
+          dose: '2 \u00d7 6-min snacks',
+          equipment: 'Mat or bed, optional Light mini loop',
+          pacing: 'Zero standing transitions. If dizziness or tachycardia rises, drop to nasal breathing.',
+          moves: [
+            { timestamp: '0:00', name: 'Supine Heel Slides', sets: 2, reps: '8/side', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: '', effort: 1, notes: 'Keep ribs softly tucked and hips level.' },
+            { timestamp: '2:15', name: 'Supine Glute Bridge', sets: 2, reps: '8 reps', weight: '', unit: 'lb', useBand: true, bandLevel: 'Light', bandNote: 'Optional loop above knees', effort: 2, notes: 'Hold 2s at top; lower with control.' },
+            { timestamp: '4:45', name: 'Dead Bug Heel Taps', sets: 2, reps: '6/side', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: '', effort: 2, notes: 'Keep low back neutral against the mat.' },
+            { timestamp: '7:30', name: 'Side-Lying Clamshells', sets: 2, reps: '10/side', weight: '', unit: 'lb', useBand: true, bandLevel: 'Light', bandNote: 'Avoid rolling hips back', effort: 2, notes: 'Rest head on pillow or folded arm.' },
+            { timestamp: '10:00', name: 'Constructive Rest & Ankle Circles', sets: 1, reps: '90s', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: '', effort: 1, notes: 'Stay down 1 extra minute before sitting up.' }
+          ]
+        },
+        {
+          id: 'w_eds_joint_stability',
+          title: 'EDS Gentle Core & Joint Stability',
+          categories: ['EDS / Joint-Friendly', 'POTS / Floor & Seated', 'Bands Only'],
+          duration: '15 min',
+          dose: '3 \u00d7 5-min snacks',
+          equipment: 'Light flat band & mini loop',
+          pacing: 'Focus on slow isometric holds inside your mid-range \u2014 never push into end-range hyperextension.',
+          moves: [
+            { timestamp: '0:00', name: 'Diaphragmatic 360 Breath', sets: 1, reps: '60s', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: '', effort: 1, notes: 'Expand lower ribs sideways.' },
+            { timestamp: '1:45', name: 'Isometric Band External Rotation', sets: 2, reps: '20s/side', weight: '', unit: 'lb', useBand: true, bandLevel: 'Light', bandNote: 'Gentle tension only', effort: 2, notes: 'Keep wrists neutral and elbows glued to ribs.' },
+            { timestamp: '5:00', name: 'Bird-Dog (Short Range)', sets: 2, reps: '6/side', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: '', effort: 2, notes: 'Use a pillow under knees; stay stable.' },
+            { timestamp: '8:15', name: 'Seated Band Pallof Hold', sets: 2, reps: '20s/side', weight: '', unit: 'lb', useBand: true, bandLevel: 'Light', bandNote: 'Anchored to side or sturdy leg', effort: 2, notes: 'Resist twisting without holding breath.' },
+            { timestamp: '11:30', name: 'Mini-Loop Seated Hip Abduction', sets: 2, reps: '10 reps', weight: '', unit: 'lb', useBand: true, bandLevel: 'Medium', bandNote: 'Band above knees', effort: 2, notes: 'Slow 3-second return.' },
+            { timestamp: '13:30', name: 'Chin Tucks & Soft Neck Reset', sets: 1, reps: '6 reps', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: '', effort: 1, notes: 'Tiny gentle glide, zero strain.' }
+          ]
+        },
+        {
+          id: 'w_desk_micro_snack',
+          title: '5-Min Desk Movement Snack',
+          categories: ['5-Min Micro-Doses', 'POTS / Floor & Seated'],
+          duration: '5 min',
+          dose: '1 \u00d7 5-min snack',
+          equipment: 'No equipment (optional Light band)',
+          pacing: 'Quick mid-workday reset. Keep effort at 1\u20132 so you return refreshed, not depleted.',
+          moves: [
+            { timestamp: '0:00', name: 'Shoulder Rolls & Wrist Circles', sets: 1, reps: '45s', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: '', effort: 1, notes: 'Reverse direction halfway through.' },
+            { timestamp: '1:00', name: 'Seated Band Pull-Apart (or Air Squeeze)', sets: 1, reps: '12 reps', weight: '', unit: 'lb', useBand: true, bandLevel: 'Light', bandNote: 'Skip band if shoulders feel tight', effort: 2, notes: 'Open across the collarbones.' },
+            { timestamp: '2:15', name: 'Seated Marching / Heel Raises', sets: 1, reps: '60s', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: '', effort: 2, notes: 'Gets blood moving gently.' },
+            { timestamp: '3:30', name: 'Desk Push-Up or Wall Press', sets: 1, reps: '8 reps', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: '', effort: 2, notes: 'Skip standing if lightheaded; use seated press.' },
+            { timestamp: '4:20', name: 'Eye Break & 3 Slow Exhales', sets: 1, reps: '40s', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: '', effort: 1, notes: 'Look 20 feet away; relax brow.' }
+          ]
+        },
+        {
+          id: 'w_lower_band_split',
+          title: 'Lower-Body Band Strength Split',
+          categories: ['Strength', 'Bands Only'],
+          duration: '18 min',
+          dose: '3 \u00d7 6-min snacks',
+          equipment: 'Medium\u2013Heavy mini loop & long band',
+          pacing: 'Split across morning, lunch, and late afternoon if needed. Rest fully between sets.',
+          moves: [
+            { timestamp: '0:00', name: 'Hip Hinge Wake-Up', sets: 1, reps: '10 reps', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: '', effort: 1, notes: 'Soft knees, flat spine.' },
+            { timestamp: '2:00', name: 'Banded Glute Bridge', sets: 3, reps: '10 reps', weight: '', unit: 'lb', useBand: true, bandLevel: 'Heavy', bandNote: 'Loop above knees', effort: 3, notes: 'Pause 2s at top.' },
+            { timestamp: '6:00', name: 'Seated Banded Leg Press', sets: 3, reps: '10/side', weight: '', unit: 'lb', useBand: true, bandLevel: 'Heavy', bandNote: 'Long band looped around foot', effort: 3, notes: 'Press slowly; keep knee soft at extension.' },
+            { timestamp: '10:30', name: 'Side-Lying Abduction', sets: 2, reps: '12/side', weight: '', unit: 'lb', useBand: true, bandLevel: 'Medium', bandNote: 'Loop around ankles or calves', effort: 2, notes: 'Zero momentum; steady tempo.' },
+            { timestamp: '14:00', name: 'Seated Banded Hamstring Curl', sets: 2, reps: '12/side', weight: '', unit: 'lb', useBand: true, bandLevel: 'Medium', bandNote: 'Anchored to chair front', effort: 2, notes: 'Smooth squeeze underneath thigh.' },
+            { timestamp: '16:30', name: 'Figure-4 Stretch & Hydration Check', sets: 1, reps: '90s', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: '', effort: 1, notes: 'Stop gently before deep joint pull.' }
+          ]
+        },
+        {
+          id: 'w_full_body_3_doses',
+          title: 'Low-Impact Full-Body Circuit Split into 3 Doses',
+          categories: ['5-Min Micro-Doses', 'Strength', 'EDS / Joint-Friendly'],
+          duration: '15 min',
+          dose: '3 \u00d7 5-min snacks',
+          equipment: 'Light\u2013Medium band, optional light dumbbells',
+          pacing: 'Complete Dose 1, 2, and 3 whenever energy allows. Every single dose counts as a win.',
+          moves: [
+            { timestamp: '0:00', name: 'Dose 1: Seated Band Row', sets: 2, reps: '10 reps', weight: '', unit: 'lb', useBand: true, bandLevel: 'Medium', bandNote: 'Anchor under feet', effort: 2, notes: 'Mid-day upper back snack.' },
+            { timestamp: '2:30', name: 'Dose 1: Wall or Incline Press', sets: 2, reps: '8 reps', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: '', effort: 2, notes: 'Keep wrists stacked comfortably.' },
+            { timestamp: '5:00', name: 'Dose 2: Supported Glute Bridge', sets: 2, reps: '10 reps', weight: '', unit: 'lb', useBand: true, bandLevel: 'Light', bandNote: 'Loop above knees', effort: 2, notes: 'Floor-based lower body snack.' },
+            { timestamp: '7:30', name: 'Dose 2: Supine Dead Bug March', sets: 2, reps: '6/side', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: '', effort: 2, notes: 'Exhale steadily to brace core.' },
+            { timestamp: '10:00', name: 'Dose 3: Band Bicep Curl', sets: 2, reps: '10 reps', weight: '8', unit: 'lb', useBand: true, bandLevel: 'Light', bandNote: 'Or light dumbbells', effort: 2, notes: 'Seated or standing supported.' },
+            { timestamp: '12:30', name: 'Dose 3: Gentle Shoulder Mobility & Breath', sets: 1, reps: '2 min', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: '', effort: 1, notes: 'Finish calm with plenty in the tank.' }
+          ]
+        }
+      ];
+
+      const ARTICLE_CATEGORIES = [
+        'All',
+        'Micro-Workouts',
+        'POTS & EDS Pacing',
+        'Whole-Food Plant-Based',
+        'Small Meals & Energy'
+      ];
+
+      const STARTER_ARTICLES = [
+        {
+          id: 'a_micro_snacks',
+          title: 'Why Five-Minute Movement Snacks Often Beat One Long Workout',
+          categories: ['Micro-Workouts'],
+          primaryCategory: 'Micro-Workouts',
+          readTime: 5,
+          art: 'snacks',
+          excerpt: 'Breaking a 20-minute routine into three or four calm 5-minute blocks lowers the activation energy barrier and keeps fatigue manageable.',
+          body: [
+            'Most workout plans treat exercise like an all-or-nothing event: carve out 45 minutes, change clothes, push to fatigue, and spend the next day recovering. For busy schedules, variable energy, or chronic fatigue, that single big hurdle is often why consistency breaks down.',
+            'A movement snack flips the equation. Instead of one heavy spike in heart rate and recovery demand, you spread 10 to 20 total minutes of gentle resistance bands, mobility, or core work across the day in 3-to-6-minute doses.',
+            'From a practical habit standpoint, five minutes almost always feels approachable. You can finish one set of seated rows before lunch, two sets of glute bridges in the afternoon, and a gentle breathing reset in the evening. Every single dose still stimulates muscles and reinforces joint stability without triggering the boom-and-bust crash.',
+            'Try defining a realistic floor instead of a ceiling: on low-energy days, one 3-minute seated snack counts as a complete win. When energy is steady, stack a second or third snack a few hours apart.'
+          ],
+          takeaways: [
+            'Three 5-minute sessions deliver 15 minutes of real strength and mobility work with far less recovery debt.',
+            'Keep setup friction near zero: leave one light resistance band next to your desk or couch.',
+            'Stop while you still feel like you could do one more easy set \u2014 that protects tomorrow\u2019s momentum.'
+          ]
+        },
+        {
+          id: 'a_pots_eds_pacing',
+          title: 'Pacing Movement with POTS & Hypermobility (EDS): Floor, Seated & Stop-Early Rules',
+          categories: ['POTS & EDS Pacing'],
+          primaryCategory: 'POTS & EDS Pacing',
+          readTime: 7,
+          art: 'pacing',
+          excerpt: 'Practical positioning swaps, mid-range control cues, and a simple 1\u20134 effort ceiling to make strength days kinder to your nervous system and joints.',
+          body: [
+            'Traditional fitness cues often work against people managing orthostatic intolerance (like POTS) or joint hypermobility (like EDS). Rapid standing-to-floor transitions can spike heart rate and dizziness, while deep stretching or end-range locking can irritate lax connective tissue.',
+            'A floor-first and seated-first approach removes most of the unnecessary orthostatic load. Moves like supine glute bridges, dead bugs, side-lying clamshells, and seated resistance band rows build meaningful strength while keeping your heart and head closer to level.',
+            'With hypermobility, the goal is usually quiet control in your mid-range rather than maximum range of motion. Leave a tiny soft bend in your elbows and knees, use lighter resistance bands with slower 2-to-3-second returns, and prioritize isometric holds when joints feel wiggly or fatigued.',
+            'Use the 1\u20134 effort meter in SnackSteady as your guardrail: 1 is restorative breath/mobility, 2 is steady conversational effort, 3 is firm working effort, and 4 is your pacing ceiling. Finishing a session at 2 or 3 \u2014 and stopping early the moment symptoms flare \u2014 keeps progress sustainable.'
+          ],
+          takeaways: [
+            'Swap standing transitions for seated or supine variations whenever symptoms feel elevated.',
+            'Work inside your stable mid-range and avoid locking knees, elbows, or fingers against band tension.',
+            'Treat Effort 4 as a caution ceiling, not a target to chase on every workout.'
+          ]
+        },
+        {
+          id: 'a_wfpb_small_meals',
+          title: 'Smaller, Frequent Whole-Food Plant-Based Meals for Steadier Energy',
+          categories: ['Whole-Food Plant-Based', 'Small Meals & Energy'],
+          primaryCategory: 'Whole-Food Plant-Based',
+          readTime: 6,
+          art: 'wfpb',
+          excerpt: 'Why splitting fiber-rich plant meals into gentler, smaller plates can help reduce post-meal sluggishness and support calmer energy all day.',
+          body: [
+            'Big, heavy meals pull extra blood flow toward digestion, which can leave anyone feeling sleepy \u2014 and can feel especially noticeable if you are sensitive to post-meal heart rate bumps or blood-pooling dips.',
+            'Shifting to four or five smaller whole-food plant-based (WFPB) mini-meals often creates a smoother energy curve. Think of each plate as a simple balance: a modest portion of slow-digesting carbs, a plant protein anchor, colorful vegetables or fruit, and a small touch of healthy fat.',
+            'Easy combinations take less than five minutes to assemble: oats with chia and berries; half a cup of seasoned chickpeas with cucumber and tahini drizzle; warm lentil soup with toasted sourdough; or tofu cubes over steamed rice and greens.',
+            'Pairing small meals with consistent hydration and mineral balance across the day also makes it easier to fit in a 5-minute movement snack without feeling overly full or running on an empty tank.'
+          ],
+          takeaways: [
+            'Smaller plates every 3\u20134 hours help soften the sharp post-meal energy dip.',
+            'Include a steady plant protein (beans, lentils, tofu, tempeh, edamame, or seeds) in each mini-meal.',
+            'Give yourself a light buffer after eating before lying flat for floor exercises.'
+          ]
+        },
+        {
+          id: 'a_youtube_to_tracker',
+          title: 'How to Turn Any YouTube Workout into a Band & Rep Tracker',
+          categories: ['Micro-Workouts', 'Small Meals & Energy'],
+          primaryCategory: 'Micro-Workouts',
+          readTime: 4,
+          art: 'tracker',
+          excerpt: 'A quick workflow for copying video chapters into SnackSteady, adding band tensions, and saving your paced adaptations for next time.',
+          body: [
+            'Great follow-along videos on YouTube rarely track your personal modifications. Maybe the instructor uses dumbbells while you prefer a Light flat band, or maybe you only want to do the first 6 minutes today and finish the rest tomorrow.',
+            'Open the YouTube video description and copy the chapter timestamp list (lines like "0:00 Warmup & Breath" or "1:30 Seated Row"). Paste both the video URL and those lines into the Video Tracker tab in SnackSteady and click "Build Tracker from Video."',
+            'Each line becomes an editable move row with its timestamp badge, set and rep steppers, a resistance band toggle and tension selector, a 1\u20134 effort dot meter, and a note box for range-of-motion or flare adjustments.',
+            'When you finish (or stop early on purpose), click "Save Session to Log." Your future self can search past logs, see exactly which band tension felt right, and reload any session straight back into the tracker in one click.'
+          ],
+          takeaways: [
+            'No chapters on the video? Paste one move name per line or click "+ Add Move" to build your own.',
+            'Use the Band Note field to record loop color, anchor height, or chair vs. floor position.',
+            'Export JSON or CSV anytime if you want a personal backup outside your browser.'
+          ]
+        },
+        {
+          id: 'a_bands_vs_weights',
+          title: 'Resistance Bands vs. Free Weights for Hypermobile Joints',
+          categories: ['POTS & EDS Pacing'],
+          primaryCategory: 'POTS & EDS Pacing',
+          readTime: 6,
+          art: 'bands',
+          excerpt: 'How accommodating tension curves, smoother eccentric control, and tiny grip adjustments make bands a joint-friendly alternative to heavy dumbbells.',
+          body: [
+            'Free weights rely on gravity, meaning the load feels heaviest at the exact joint angles where momentum or end-range laxity can sneak in. For people with hypermobile joints, lowering a dumbbell too quickly or snapping a joint into full extension can feel unstable or jarring.',
+            'Resistance bands use accommodating resistance: tension starts gentle at the bottom of the movement and builds smoothly as the band stretches. That lighter starting phase lets your stabilizers engage first before peak effort arrives, reducing sudden joint jolts.',
+            'Bands also let you micro-adjust difficulty without buying a rack of weights. Choking down two inches on a flat band, stepping one inch farther from an anchor, or switching from a Medium to a Light loop immediately changes the challenge inside the same set.',
+            'Free weights still shine when you want predictable vertical loading for moves like supported glute bridges or short-range goblet squats. Many paced routines blend both: bands for upper-back, shoulder, and seated stability work, and light weights only where your wrists and elbows feel rock solid.'
+          ],
+          takeaways: [
+            'Bands soften the bottom of a rep, making it easier to initiate movement with calm joint control.',
+            'Use a slower 2-to-3-second return against band tension instead of letting the band snap you back.',
+            'Adjust resistance in tiny increments by changing your grip width or anchor distance.'
+          ]
+        },
+        {
+          id: 'a_hydration_salt_timing',
+          title: 'Hydration, Salt & Timing Before a Short Movement Session',
+          categories: ['POTS & EDS Pacing', 'Small Meals & Energy'],
+          primaryCategory: 'POTS & EDS Pacing',
+          readTime: 5,
+          art: 'hydration',
+          excerpt: 'General educational ideas around steady sipping, orthostatic comfort, and planning gentle seated or floor transitions before you press play.',
+          body: [
+            'When you live with orthostatic sensitivity, how you prepare in the 20 to 30 minutes before a workout can matter just as much as the moves you pick. Starting a session slightly under-hydrated or jumping straight up from a couch often makes heart rate climb faster than expected.',
+            'Steady, smaller sips of water throughout the morning tend to feel gentler than chugging a huge glass right before lying flat on a mat. Many people discussing POTS-friendly routines with their clinicians also explore electrolyte or sodium timing to support blood volume and comfort.',
+            'Transition timing is the quiet superpower of paced movement. Give yourself 30 seconds of seated calf pumps or ankle circles before changing positions, and pause briefly after finishing a floor set before rolling onto your side and sitting upright.',
+            'Because electrolyte, sodium, and fluid needs vary widely based on personal health factors, blood pressure, and medications, treat these as general conversation starters to personalize with your healthcare team.'
+          ],
+          takeaways: [
+            'Sip steadily earlier in the day rather than gulping a large volume right before floor exercises.',
+            'Add 30 seconds of gentle calf pumps or ankle circles before and after position changes.',
+            'Confirm personal sodium and electrolyte targets with your clinician or care team.'
+          ]
+        },
+        {
+          id: 'a_mini_plant_snacks',
+          title: 'Building a Mini Plant-Based Snack Routine That Actually Sticks',
+          categories: ['Whole-Food Plant-Based', 'Small Meals & Energy'],
+          primaryCategory: 'Whole-Food Plant-Based',
+          readTime: 5,
+          art: 'minisnacks',
+          excerpt: 'Simple 3-minute whole-food combinations pairing protein, fiber, and complex carbs so busy or low-energy afternoons stay evenly fueled.',
+          body: [
+            'When energy dips, elaborate recipes rarely happen. A mini plant-based snack routine works best when it relies on three-minute building blocks you already keep stocked in the fridge or pantry.',
+            'Aim for a simple trio on each small plate: a plant protein for staying power, a complex carb for gentle glucose release, and a bit of fiber or healthy fat to slow digestion down smoothly. Think hummus with cucumber and whole-grain crackers, soy yogurt with berries and ground flax, or warmed edamame with a pinch of sesame oil.',
+            'Low-friction batch prep removes decision fatigue. Once or twice a week, rinse one batch of chickpeas or lentils, wash a container of ready-to-eat veggies, and portion nuts or seeds into small jars so grabbing a balanced bite takes under a minute.',
+            'Smaller, steadier fuelings also pair naturally with micro-dose workouts: you avoid both the shaky empty-tank feeling and the sluggish post-feast slump.'
+          ],
+          takeaways: [
+            'Build mini snacks around the trio: plant protein + complex carb + fiber or healthy fat.',
+            'Keep 2\u20133 zero-cook backups on hand (edamame, roasted chickpeas, nut butter + fruit, soy yogurt).',
+            'Prep ingredients once rather than cooking five separate meals every day.'
+          ]
+        },
+        {
+          id: 'a_effort_ceiling_1_4',
+          title: 'Pacing Without Crash Cycles: Using a 1-to-4 Effort Ceiling',
+          categories: ['Micro-Workouts', 'POTS & EDS Pacing'],
+          primaryCategory: 'Micro-Workouts',
+          readTime: 5,
+          art: 'ceiling',
+          excerpt: 'Why finishing a workout at effort 2 or 3 instead of pushing to exhaustion breaks the boom-and-bust cycle and builds real weekly consistency.',
+          body: [
+            'Many active people fall into the boom-and-bust loop: a good energy day arrives, so you do twice as much as planned, feel wiped out for the next three days, and start over from zero once you recover.',
+            'SnackSteady replaces "no pain, no gain" with a crisp 1-to-4 Effort Ceiling. Level 1 is restorative breath and gentle mobility. Level 2 is steady, conversational movement where you could easily keep going. Level 3 is firm, controlled work where your muscles feel awake but form stays crisp. Level 4 is your caution ceiling \u2014 the signal to scale back or wrap up.',
+            'Stopping at a 2 or 3 might feel almost too easy in the moment, especially if you are used to traditional gym culture. Yet three calm 2/4 sessions in a week almost always deliver more total strength and confidence than one 4/4 session followed by a crash.',
+            'Use the yellow effort dots next to every move row to spot patterns over time. If a particular move creeps from a 2 to a 4, you can trim a set, lighten the band, or switch to a seated variation before a flare sets in.'
+          ],
+          takeaways: [
+            'Treat Effort 2\u20133 as your sweet spot for sustainable strength and mobility gains.',
+            'Effort 4 is a stop-early guardrail, not a score you need to hit to make a workout count.',
+            'Reviewing dot ratings in My Log helps you spot which moves quietly drain extra energy.'
+          ]
+        },
+        {
+          id: 'a_nervous_system_reset',
+          title: 'Nervous System Reset: Breathing & Gentle Mobility Between Doses',
+          categories: ['Small Meals & Energy', 'POTS & EDS Pacing'],
+          primaryCategory: 'Small Meals & Energy',
+          readTime: 4,
+          art: 'breath',
+          excerpt: 'Two-minute down-regulation pauses between desk blocks, light meals, and movement snacks to help your body shift out of tense overdrive.',
+          body: [
+            'Fatigue is not always caused by muscular effort alone. Hours of upright screen focus, tight shallow chest breathing, and rushing between tasks keep the nervous system humming in low-grade alert mode.',
+            'A two-minute reset between movement snacks acts like clearing a browser tab. Try a slow 4-second nasal inhale followed by a gentle 6-second exhale while letting your jaw, tongue, and shoulders soften downward.',
+            'Pair that breath with low-effort mobility: slow ankle circles, gentle seated thoracic turns, or resting your legs slightly elevated against a sofa cushion for 90 seconds. Doing this between a light meal and your next desk block keeps transitions calm.',
+            'Think of down-regulation as active recovery, not wasted time. The calmer your baseline feels, the less willpower it takes to show up for your next 5-minute movement snack.'
+          ],
+          takeaways: [
+            'A longer exhale (such as 4 seconds in, 6 seconds out) encourages a calmer shift after effort.',
+            'Use 90-second mobility resets after screen blocks or light meals to reduce stiffness.',
+            'You can log breath and reset sessions directly in Video Tracker at Effort 1/4.'
+          ]
+        },
+        {
+          id: 'a_flare_day_plan',
+          title: 'Designing a Flare-Day Plan: Your Backup Floor & Chair Menu',
+          categories: ['Micro-Workouts', 'POTS & EDS Pacing'],
+          primaryCategory: 'Micro-Workouts',
+          readTime: 5,
+          art: 'flareday',
+          excerpt: 'Choose 2 or 3 zero-friction fallback moves in advance so low-energy and high-symptom days still keep your routine alive without guilt.',
+          body: [
+            'It is hard to negotiate with yourself on a flare day. Brain fog, fatigue, or sore joints make even opening a workout app feel heavy, which is why having a pre-decided backup menu removes all the guesswork.',
+            'Pick two or three ultra-gentle floor or chair moves when you are having a normal day. Good candidates include supine heel slides, diaphragmatic 360 breathing, seated calf pumps, or a single easy set of gentle wrist and ankle circles.',
+            'Give your flare-day menu permission to be tiny: two minutes total counts. Keeping the habit thread intact \u2014 even with the softest possible version of movement \u2014 makes bouncing back on steadier days much smoother than taking an indefinite pause.',
+            'Save your favorite fallback trio as a session in My Log titled "Flare-Day Backup." Whenever symptoms spike, hit Re-run and finish gently with zero pressure to add extra reps.'
+          ],
+          takeaways: [
+            'Decide your 2\u20133 fallback moves before a flare happens so you do not have to improvise.',
+            'Keep every backup move horizontal or seated with zero sudden position changes.',
+            'Save your menu in My Log so one click loads it on tough days.'
+          ]
+        }
+      ];
+
+      const SESSION_TAGS = [
+        'Low Energy',
+        'Flare Day',
+        'Seated Only',
+        'Floor Only',
+        'Steady / Good Energy',
+        'Bands Only'
+      ];
+
+      function getTodayKey() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      function ensureSetLogs(move) {
+        if (Array.isArray(move.setLogs) && move.setLogs.length) return move.setLogs;
+        const count = Math.max(1, Math.min(12, parseInt(move.sets, 10) || 1));
+        const arr = [];
+        for (let i = 0; i < count; i++) {
+          arr.push({
+            reps: move.reps || '10 reps',
+            weight: move.weight || '',
+            bandLevel: move.useBand ? (move.bandLevel || 'Light') : 'None'
+          });
+        }
+        move.setLogs = arr;
+        return arr;
+      }
+
+      const SAMPLE_DAILY_CHECK = {
+        hydration: 6,
+        electrolytes: 2,
+        meals: 4,
+        energy: 3,
+        isSample: true
+      };
+
+      const SAMPLE_LOG = {
+        id: 'log_sample_1',
+        isSample: true,
+        date: '2026-12-26T10:25:00',
+        title: 'Seated Resistance Band Reset (Morning Snack)',
+        sourceUrl: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+        tags: ['Seated Only', 'Bands Only', 'Steady / Good Energy'],
+        moves: [
+          { timestamp: '0:00', name: 'Warmup & 4-6 Breath', sets: 1, reps: '90s', weight: '', unit: 'lb', useBand: false, bandLevel: 'None', bandNote: '', effort: 1, notes: 'Felt calm and grounded before starting.', completed: true },
+          { timestamp: '1:30', name: 'Seated Row', sets: 2, reps: '10 reps', weight: '', unit: 'lb', useBand: true, bandLevel: 'Medium', bandNote: 'Green flat band around feet', effort: 2, notes: 'Elbows tucked, smooth 2s return.', completed: true },
+          { timestamp: '3:15', name: 'Seated Overhead Press', sets: 2, reps: '8 reps', weight: '', unit: 'lb', useBand: true, bandLevel: 'Light', bandNote: 'Stopped slightly short of lockout', effort: 2, notes: 'Right shoulder felt happy.', completed: true },
+          { timestamp: '5:00', name: 'Supported Glute Bridge', sets: 2, reps: '8 reps', weight: '', unit: 'lb', useBand: true, bandLevel: 'Light', bandNote: 'Mini loop above knees', effort: 3, notes: 'Stopped early after 2nd set to stay fresh.', completed: true }
+        ]
+      };
+
+      /* ===========================
+         STATE MANAGEMENT
+         =========================== */
+      const defaultTrackerState = {
+        sessionTitle: DEMO_WORKOUT.title,
+        videoUrl: '',
+        videoId: '',
+        chaptersText: '',
+        globalUnit: 'lb',
+        useFallbackPreview: false,
+        tags: [],
+        moves: DEMO_WORKOUT.moves.slice(0, 4).map(function (m) {
+          const mv = Object.assign({ id: uid('mv') }, m, { completed: false });
+          ensureSetLogs(mv);
+          return mv;
+        })
+      };
+
+      const savedTracker = safeRead(STORAGE_KEYS.tracker, null);
+      if (savedTracker && Array.isArray(savedTracker.moves)) {
+        if (!Array.isArray(savedTracker.tags)) savedTracker.tags = [];
+        savedTracker.moves.forEach(function (m) { ensureSetLogs(m); });
+      }
+      const savedChecks = safeRead(STORAGE_KEYS.dailyChecks, null);
+      const initialChecks = savedChecks && typeof savedChecks === 'object' ? savedChecks : { '2026-12-26': SAMPLE_DAILY_CHECK };
+
+      const state = {
+        theme: safeRead(STORAGE_KEYS.theme, 'dark'),
+        activeTab: 'tracker',
+        workoutFilter: 'All',
+        articleFilter: 'All',
+        articleSearch: '',
+        logSearch: '',
+        logTagFilter: 'All',
+        expandedLogId: null,
+        expandedMoveSets: {},
+        dailyCheckCollapsed: false,
+        activeArticleId: null,
+        tracker: savedTracker && Array.isArray(savedTracker.moves) ? savedTracker : defaultTrackerState,
+        logs: safeRead(STORAGE_KEYS.logs, [SAMPLE_LOG]),
+        customArticles: safeRead(STORAGE_KEYS.customArticles, []),
+        dailyChecks: initialChecks,
+        timer: {
+          totalSeconds: 60,
+          remainingSeconds: 60,
+          running: false,
+          chimeOn: true,
+          intervalId: null
+        }
+      };
+
+      if (!Array.isArray(state.logs)) state.logs = [SAMPLE_LOG];
+      if (!Array.isArray(state.customArticles)) state.customArticles = [];
+
+      function persistTracker() {
+        safeWrite(STORAGE_KEYS.tracker, state.tracker);
+      }
+
+      function persistLogs() {
+        safeWrite(STORAGE_KEYS.logs, state.logs);
+      }
+
+      function persistCustomArticles() {
+        safeWrite(STORAGE_KEYS.customArticles, state.customArticles);
+      }
+
+      function persistDailyChecks() {
+        safeWrite(STORAGE_KEYS.dailyChecks, state.dailyChecks);
+      }
+
+      function getTodayCheck() {
+        const key = getTodayKey();
+        if (!state.dailyChecks[key]) {
+          state.dailyChecks[key] = { hydration: 0, electrolytes: 0, meals: 0, energy: 0 };
+        }
+        return state.dailyChecks[key];
+      }
+
+      function getAllArticles() {
+        return state.customArticles.concat(STARTER_ARTICLES);
+      }
+
+      /* ===========================
+         TOAST & CONFIRM MODAL
+         =========================== */
+      let toastTimer = null;
+      function showToast(message, tone) {
+        const region = document.getElementById('toastRegion');
+        const el = document.createElement('div');
+        el.className = 'toast' + (tone === 'coral' ? ' coral' : '');
+        el.textContent = message;
+        region.appendChild(el);
+        if (region.children.length > 3) {
+          region.removeChild(region.firstChild);
+        }
+        window.setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 3200);
+        clearTimeout(toastTimer);
+        toastTimer = null;
+      }
+
+      let pendingConfirmCallback = null;
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        pendingConfirmCallback = onConfirm;
+        document.getElementById('confirmModal').classList.add('open');
+      }
+
+      function closeConfirm() {
+        document.getElementById('confirmModal').classList.remove('open');
+        pendingConfirmCallback = null;
+      }
+
+      /* ===========================
+         THEME
+         =========================== */
+      function applyTheme(theme) {
+        const next = theme === 'light' ? 'light' : 'dark';
+        state.theme = next;
+        document.documentElement.setAttribute('data-theme', next);
+        safeWrite(STORAGE_KEYS.theme, next);
+        const icon = document.getElementById('themeIcon');
+        const label = document.getElementById('themeLabel');
+        if (icon && label) {
+          icon.innerHTML = next === 'dark' ? '&#9789;' : '&#9728;';
+          label.textContent = next === 'dark' ? 'Dark' : 'Light';
+        }
+        const fav = document.getElementById('appFavicon');
+        if (fav) {
+          const bg = next === 'dark' ? '%230f1412' : '%23f4f7f5';
+          const fg = next === 'dark' ? '%235EC49A' : '%232E8562';
+          fav.href = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22' + bg + '%22/%3E%3Cpath d=%22M%2018%2059%20C%2019%2035%2C%2039%2018%2C%2082%2014%20C%2082%2028%2C%2072%2047%2C%2056%2050%20C%2044%2052%2C%2033%2044%2C%2018%2059%20Z%22 fill=%22' + fg + '%22/%3E%3Cpath d=%22M%2013%2083%20C%2015%2076%2C%2018%2070%2C%2021%2065%20C%2034%2052%2C%2046%2058%2C%2059%2055%20C%2072%2052%2C%2079%2044%2C%2082%2037%20C%2079%2060%2C%2062%2077%2C%2038%2078%20C%2031%2078%2C%2025%2076%2C%2022%2074%20C%2019%2079%2C%2018%2083%2C%2017%2085%20Z%22 fill=%22' + fg + '%22/%3E%3C/svg%3E';
+        }
+      }
+
+      /* ===========================
+         YOUTUBE URL PARSER
+         =========================== */
+      function extractYouTubeId(rawUrl) {
+        const input = String(rawUrl || '').trim();
+        if (!input) return null;
+        // Direct 11-char ID support
+        if (/^[a-zA-Z0-9_-]{11}$/.test(input)) return input;
+
+        let urlObj;
+        try {
+          urlObj = new URL(input.startsWith('http') ? input : 'https://' + input);
+        } catch (err) {
+          return null;
+        }
+
+        const host = urlObj.hostname.replace(/^www\./, '').replace(/^m\./, '').toLowerCase();
+        if (host === 'youtu.be') {
+          const seg = urlObj.pathname.split('/').filter(Boolean)[0] || '';
+          return /^[a-zA-Z0-9_-]{11}$/.test(seg) ? seg : null;
+        }
+
+        if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+          const v = urlObj.searchParams.get('v');
+          if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) return v;
+          const parts = urlObj.pathname.split('/').filter(Boolean);
+          const idx = parts.findIndex(function (p) {
+            return p === 'shorts' || p === 'embed' || p === 'live' || p === 'v';
+          });
+          if (idx !== -1 && parts[idx + 1] && /^[a-zA-Z0-9_-]{11}$/.test(parts[idx + 1])) {
+            return parts[idx + 1];
+          }
+        }
+        return null;
+      }
+
+      /* ===========================
+         CHAPTER / MOVE PARSER
+         =========================== */
+      function parseChaptersText(rawText) {
+        const lines = String(rawText || '').split(/\r?\n/);
+        const parsed = [];
+        const tsRegex = /^[\s*•\-–—]*(\[?\(?\d{1,2}:\d{2}(?::\d{2})?\)?\]?)\s*(?:[-–—:|]\s*)?(.+)$/;
+        const numRegex = /^\s*\d{1,2}[.)]\s+(.+)$/;
+
+        lines.forEach(function (line) {
+          const trimmed = line.trim();
+          if (!trimmed) return;
+          let timestamp = '';
+          let name = trimmed;
+
+          const tsMatch = trimmed.match(tsRegex);
+          if (tsMatch) {
+            timestamp = tsMatch[1].replace(/[()[\]]/g, '');
+            name = tsMatch[2].trim();
+          } else {
+            const numMatch = trimmed.match(numRegex);
+            if (numMatch) name = numMatch[1].trim();
+          }
+
+          if (!name) return;
+
+          // Detect band hint from text
+          const lower = name.toLowerCase();
+          let useBand = lower.indexOf('band') !== -1 || lower.indexOf('loop') !== -1;
+          let bandLevel = 'None';
+          if (useBand) {
+            if (lower.indexOf('extra heavy') !== -1) bandLevel = 'Extra Heavy';
+            else if (lower.indexOf('heavy') !== -1) bandLevel = 'Heavy';
+            else if (lower.indexOf('medium') !== -1 || lower.indexOf('med ') !== -1) bandLevel = 'Medium';
+            else bandLevel = 'Light';
+          }
+
+          // Clean parenthetical band level out of move title if redundant? Keep readable!
+          parsed.push({
+            id: uid('mv'),
+            timestamp: timestamp,
+            name: name,
+            sets: 2,
+            reps: lower.indexOf('warmup') !== -1 || lower.indexOf('warm-up') !== -1 || lower.indexOf('stretch') !== -1 || lower.indexOf('breath') !== -1 || lower.indexOf('cool') !== -1 ? '60s' : '10 reps',
+            weight: '',
+            unit: state.tracker.globalUnit || 'lb',
+            useBand: useBand,
+            bandLevel: bandLevel,
+            bandNote: '',
+            effort: lower.indexOf('warmup') !== -1 || lower.indexOf('stretch') !== -1 || lower.indexOf('breath') !== -1 || lower.indexOf('cool') !== -1 ? 1 : 2,
+            notes: '',
+            completed: false
+          });
+        });
+
+        return parsed;
+      }
+
+      /* ===========================
+         RENDER: NAVIGATION COUNTS
+         =========================== */
+      function renderNavCounts() {
+        document.getElementById('navMovesCount').textContent = String(state.tracker.moves.length);
+        document.getElementById('navArticlesCount').textContent = String(getAllArticles().length);
+        document.getElementById('navLogCount').textContent = String(state.logs.length);
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('.nav-tab').forEach(function (btn) {
+          const isActive = btn.dataset.tab === tabName;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+        document.querySelectorAll('.view-panel').forEach(function (panel) {
+          panel.classList.toggle('active', panel.id === 'view-' + tabName);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /* ===========================
+         RENDER: VIDEO PREVIEW
+         =========================== */
+      function renderVideoPreview() {
+        const wrap = document.getElementById('videoPreviewWrap');
+        const caption = document.getElementById('previewCaption');
+        const ytLink = document.getElementById('openYouTubeLink');
+        const toggleBtn = document.getElementById('toggleEmbedBtn');
+        const id = state.tracker.videoId;
+
+        if (!id) {
+          toggleBtn.style.display = 'none';
+          ytLink.style.display = 'none';
+          caption.textContent = 'No video loaded yet \u2014 paste a link or click Load Demo Video.';
+          wrap.innerHTML = (
+            '<div class="video-placeholder">' +
+              '<div style="width:54px;height:54px;border-radius:14px;background:var(--accent-soft);border:1px solid var(--accent-border);display:flex;align-items:center;justify-content:center;">' +
+                '<svg width="26" height="26" viewBox="0 0 24 24" fill="none">' +
+                  '<polygon points="9,7 19,12 9,17" fill="var(--accent)"/>' +
+                '</svg>' +
+              '</div>' +
+              '<h3>Ready for your next movement snack</h3>' +
+              '<p>Paste a YouTube watch, Shorts, or youtu.be link to preview it alongside your tracker.</p>' +
+            '</div>'
+          );
+          return;
+        }
+
+        const watchUrl = 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
+        ytLink.href = watchUrl;
+        ytLink.style.display = 'inline';
+        toggleBtn.style.display = 'inline-flex';
+        toggleBtn.textContent = state.tracker.useFallbackPreview ? 'Try Embedded Player' : 'Use Fallback Card';
+
+        if (state.tracker.useFallbackPreview) {
+          caption.textContent = 'Offline / fallback preview active for video ID: ' + id;
+          wrap.innerHTML = (
+            '<div class="video-placeholder">' +
+              '<span class="badge badge-sage">Video Linked</span>' +
+              '<h3>' + escapeHtml(state.tracker.sessionTitle || 'Linked YouTube Workout') + '</h3>' +
+              '<p>ID: <code style="font-family:var(--font-mono);color:var(--accent);">' + escapeHtml(id) + '</code>. If embeds are blocked offline, follow along via the YouTube link below.</p>' +
+            '</div>'
+          );
+        } else {
+          caption.textContent = 'Embedded preview for video ID: ' + id;
+          wrap.innerHTML = (
+            '<iframe ' +
+              'src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '" ' +
+              'title="YouTube workout video preview" ' +
+              'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" ' +
+              'allowfullscreen ' +
+              'loading="lazy">' +
+            '</iframe>'
+          );
+        }
+      }
+
+
+      /* ===========================
+         RENDER: DAILY CHECK STRIP
+         =========================== */
+      function renderDailyCheck() {
+        const key = getTodayKey();
+        const check = getTodayCheck();
+        const badge = document.getElementById('todayDateBadge');
+        if (badge) badge.textContent = key;
+
+        document.getElementById('checkHydrationVal').textContent = String(check.hydration || 0);
+        document.getElementById('checkElectrolytesVal').textContent = String(check.electrolytes || 0);
+        document.getElementById('checkMealsVal').textContent = String(check.meals || 0);
+
+        const energy = parseInt(check.energy, 10) || 0;
+        const dotsWrap = document.getElementById('dailyEnergyDots');
+        dotsWrap.innerHTML = [1, 2, 3, 4].map(function (n) {
+          return (
+            '<button type="button" class="effort-dot' + (n <= energy ? ' filled' : '') + (n === 4 ? ' ceiling-dot' : '') + '" ' +
+              'data-daily-energy="' + n + '" aria-label="Set daily energy to ' + n + ' out of 4"></button>'
+          );
+        }).join('') + '<span class="effort-text" style="margin-left:2px;">' + (energy ? energy + '/4' : 'Tap') + '</span>';
+
+        const summary = document.getElementById('dailyCheckSummaryText');
+        if (summary) {
+          summary.textContent = '· ' + (check.hydration || 0) + ' cups · ' + (check.electrolytes || 0) + ' elec · ' + (check.meals || 0) + ' mini meals' + (energy ? ' · Energy ' + energy + '/4' : '');
+        }
+
+        const body = document.getElementById('dailyCheckBody');
+        const toggleBtn = document.getElementById('toggleDailyCheckBtn');
+        body.style.display = state.dailyCheckCollapsed ? 'none' : 'grid';
+        toggleBtn.textContent = state.dailyCheckCollapsed ? 'Expand' : 'Collapse';
+      }
+
+      function renderRecentChecksInLog() {
+        const grid = document.getElementById('recentChecksGrid');
+        if (!grid) return;
+        const keys = Object.keys(state.dailyChecks || {}).sort().reverse().slice(0, 6);
+        if (!keys.length) {
+          grid.innerHTML = '<div style="font-size:0.82rem; color:var(--text-muted);">No daily checks logged yet. Use Today’s SnackSteady Check in the Video Tracker.</div>';
+          return;
+        }
+        grid.innerHTML = keys.map(function (k) {
+          const c = state.dailyChecks[k] || {};
+          const e = parseInt(c.energy, 10) || 0;
+          return (
+            '<div class="recent-check-card">' +
+              '<div class="recent-check-date">' +
+                '<span>' + escapeHtml(k) + '</span>' +
+                (c.isSample ? '<span class="badge badge-yellow">Sample</span>' : (k === getTodayKey() ? '<span class="badge badge-sage">Today</span>' : '')) +
+              '</div>' +
+              '<div class="recent-check-stats">' +
+                '<span><strong>' + escapeHtml(c.hydration || 0) + '</strong> cups</span>' +
+                '<span><strong>' + escapeHtml(c.electrolytes || 0) + '</strong> elec</span>' +
+                '<span><strong>' + escapeHtml(c.meals || 0) + '</strong> meals</span>' +
+                '<span>Energy: <strong>' + (e ? e + '/4' : '—') + '</strong></span>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      /* ===========================
+         REST / PACING TIMER
+         =========================== */
+      function formatSeconds(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function playGentleChime() {
+        if (!state.timer.chimeOn) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(528, ctx.currentTime);
+          gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.85);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.9);
+        } catch (err) {
+          /* Ignore audio autoplay errors */
+        }
+      }
+
+      function renderTimer() {
+        const readout = document.getElementById('timerReadout');
+        const fill = document.getElementById('timerProgressFill');
+        const btn = document.getElementById('timerStartPauseBtn');
+        const chimeBtn = document.getElementById('timerChimeBtn');
+        const done = state.timer.remainingSeconds === 0;
+
+        readout.textContent = formatSeconds(state.timer.remainingSeconds);
+        readout.classList.toggle('done', done);
+        const pct = state.timer.totalSeconds > 0
+          ? Math.min(100, Math.max(0, ((state.timer.totalSeconds - state.timer.remainingSeconds) / state.timer.totalSeconds) * 100))
+          : 0;
+        fill.style.width = pct + '%';
+        fill.classList.toggle('done', done);
+        btn.textContent = state.timer.running ? 'Pause' : (done ? 'Restart' : 'Start');
+        chimeBtn.innerHTML = state.timer.chimeOn ? '&#128276; Chime On' : '&#128277; Chime Off';
+        chimeBtn.setAttribute('aria-pressed', state.timer.chimeOn ? 'true' : 'false');
+
+        document.querySelectorAll('.timer-preset-btn').forEach(function (b) {
+          b.classList.toggle('active', Number(b.dataset.timerPreset) === state.timer.totalSeconds);
+        });
+      }
+
+      function stopTimerInterval() {
+        if (state.timer.intervalId) {
+          clearInterval(state.timer.intervalId);
+          state.timer.intervalId = null;
+        }
+        state.timer.running = false;
+      }
+
+      function setTimerDuration(seconds) {
+        stopTimerInterval();
+        const clamped = Math.max(5, Math.min(900, parseInt(seconds, 10) || 60));
+        state.timer.totalSeconds = clamped;
+        state.timer.remainingSeconds = clamped;
+        document.getElementById('timerCustomInput').value = String(clamped);
+        renderTimer();
+      }
+
+      function toggleTimer() {
+        if (state.timer.running) {
+          stopTimerInterval();
+          renderTimer();
+          return;
+        }
+        if (state.timer.remainingSeconds <= 0) {
+          state.timer.remainingSeconds = state.timer.totalSeconds;
+        }
+        state.timer.running = true;
+        renderTimer();
+        state.timer.intervalId = window.setInterval(function () {
+          state.timer.remainingSeconds -= 1;
+          if (state.timer.remainingSeconds <= 0) {
+            state.timer.remainingSeconds = 0;
+            stopTimerInterval();
+            renderTimer();
+            playGentleChime();
+            showToast('Rest break complete — ready when you are.');
+          } else {
+            renderTimer();
+          }
+        }, 1000);
+      }
+
+      /* ===========================
+         RENDER: SESSION TAGS
+         =========================== */
+      function renderTrackerSessionTags() {
+        const wrap = document.getElementById('trackerSessionTags');
+        if (!wrap) return;
+        const activeTags = Array.isArray(state.tracker.tags) ? state.tracker.tags : [];
+        wrap.innerHTML = SESSION_TAGS.map(function (tag) {
+          const isActive = activeTags.indexOf(tag) !== -1;
+          const isFlare = tag === 'Flare Day' || tag === 'Low Energy';
+          return (
+            '<button type="button" class="tag-pill' + (isActive ? ' active' : '') + (isFlare ? ' flare' : '') + '" ' +
+              'data-toggle-session-tag="' + escapeHtml(tag) + '" aria-pressed="' + (isActive ? 'true' : 'false') + '">' +
+              escapeHtml(tag) +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      function renderLogTagFilters() {
+        const wrap = document.getElementById('logTagFilters');
+        if (!wrap) return;
+        const options = ['All'].concat(SESSION_TAGS);
+        wrap.innerHTML = options.map(function (tag) {
+          return (
+            '<button type="button" class="chip' + (state.logTagFilter === tag ? ' active' : '') + '" data-log-tag-filter="' + escapeHtml(tag) + '">' +
+              escapeHtml(tag) +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      /* ===========================
+         RENDER: TRACKER SUMMARY & MOVES
+         =========================== */
+      function computeStats(moves) {
+        let completed = 0;
+        let totalSets = 0;
+        let bandsUsed = 0;
+        let effortSum = 0;
+        let effortCount = 0;
+
+        moves.forEach(function (m) {
+          if (m.completed) completed += 1;
+          const s = parseInt(m.sets, 10);
+          if (!isNaN(s) && s > 0) totalSets += s;
+          if (m.useBand && m.bandLevel && m.bandLevel !== 'None') bandsUsed += 1;
+          const e = parseInt(m.effort, 10);
+          if (!isNaN(e) && e >= 1 && e <= 4) {
+            effortSum += e;
+            effortCount += 1;
+          }
+        });
+
+        return {
+          total: moves.length,
+          completed: completed,
+          totalSets: totalSets,
+          bandsUsed: bandsUsed,
+          avgEffort: effortCount > 0 ? (effortSum / effortCount).toFixed(1) : null
+        };
+      }
+
+      function renderSummaryBar() {
+        const stats = computeStats(state.tracker.moves);
+        document.getElementById('statCompleted').textContent = stats.completed + ' / ' + stats.total;
+        document.getElementById('statSets').textContent = String(stats.totalSets);
+        document.getElementById('statBands').textContent = String(stats.bandsUsed);
+        document.getElementById('statAvgEffort').textContent = stats.avgEffort ? stats.avgEffort + ' / 4' : '\u2014';
+        renderNavCounts();
+      }
+
+      function effortLabelText(level) {
+        if (level === 1) return '1/4 Easy';
+        if (level === 2) return '2/4 Steady';
+        if (level === 3) return '3/4 Firm';
+        if (level === 4) return '4/4 Ceiling';
+        return 'Not set';
+      }
+
+      function renderMovesList() {
+        const container = document.getElementById('movesList');
+        const moves = state.tracker.moves;
+
+        if (!moves.length) {
+          container.innerHTML = (
+            '<div class="empty-state">' +
+              '<h3>Your move list is empty</h3>' +
+              '<p>Paste YouTube chapters above and click <strong>Build Tracker from Video</strong>, load a curated template from <strong>Featured Workouts</strong>, or add your first move manually.</p>' +
+              '<button type="button" class="btn btn-primary" id="emptyAddMoveBtn">+ Add Move</button>' +
+            '</div>'
+          );
+          const btn = document.getElementById('emptyAddMoveBtn');
+          if (btn) btn.addEventListener('click', addEmptyMove);
+          renderSummaryBar();
+          return;
+        }
+
+        const bandOptions = ['None', 'Light', 'Medium', 'Heavy', 'Extra Heavy'];
+
+        container.innerHTML = moves.map(function (m, idx) {
+          const effort = parseInt(m.effort, 10) || 0;
+          const dotsHtml = [1, 2, 3, 4].map(function (n) {
+            const filled = n <= effort;
+            const isCeiling = n === 4;
+            return (
+              '<button type="button" ' +
+                'class="effort-dot' + (filled ? ' filled' : '') + (isCeiling ? ' ceiling-dot' : '') + '" ' +
+                'data-action="set-effort" data-id="' + escapeHtml(m.id) + '" data-effort="' + n + '" ' +
+                'title="' + (isCeiling ? 'Effort 4: Pacing Ceiling — stop early before overdoing' : 'Set effort to ' + n + ' of 4') + '" ' +
+                'aria-label="Set effort to ' + n + ' out of 4">' +
+              '</button>'
+            );
+          }).join('');
+
+          const optionsHtml = bandOptions.map(function (opt) {
+            return '<option value="' + opt + '"' + (m.bandLevel === opt ? ' selected' : '') + '>' + opt + '</option>';
+          }).join('');
+
+          return (
+            '<article class="move-card' + (m.completed ? ' completed' : '') + '" data-move-id="' + escapeHtml(m.id) + '">' +
+              '<div class="move-top">' +
+                '<button type="button" class="move-check" data-action="toggle-complete" data-id="' + escapeHtml(m.id) + '" aria-label="Mark move complete">' +
+                  (m.completed ? '&#10003;' : '') +
+                '</button>' +
+                '<span class="ts-badge' + (m.timestamp ? '' : ' empty') + '">' + escapeHtml(m.timestamp || ('#' + (idx + 1))) + '</span>' +
+                '<input type="text" class="move-name-input" data-field="name" data-id="' + escapeHtml(m.id) + '" value="' + escapeHtml(m.name) + '" aria-label="Move name" />' +
+                '<button type="button" class="btn btn-ghost btn-icon" data-action="delete-move" data-id="' + escapeHtml(m.id) + '" title="Remove move" aria-label="Delete move">&times;</button>' +
+              '</div>' +
+
+              '<div class="move-controls-grid">' +
+                /* Sets */
+                '<div class="control-group">' +
+                  '<span class="field-label">Sets</span>' +
+                  '<div class="inline-stepper">' +
+                    '<button type="button" class="stepper-btn" data-action="dec-sets" data-id="' + escapeHtml(m.id) + '" aria-label="Decrease sets">&minus;</button>' +
+                    '<input type="number" class="input" min="0" max="30" data-field="sets" data-id="' + escapeHtml(m.id) + '" value="' + escapeHtml(m.sets) + '" aria-label="Sets count" />' +
+                    '<button type="button" class="stepper-btn" data-action="inc-sets" data-id="' + escapeHtml(m.id) + '" aria-label="Increase sets">+</button>' +
+                  '</div>' +
+                '</div>' +
+
+                /* Reps / Duration */
+                '<div class="control-group">' +
+                  '<span class="field-label">Reps / Duration</span>' +
+                  '<input type="text" class="input" style="padding:7px 10px;" data-field="reps" data-id="' + escapeHtml(m.id) + '" value="' + escapeHtml(m.reps) + '" placeholder="10 reps or 45s" aria-label="Reps or duration" />' +
+                '</div>' +
+
+                /* Weight + Unit */
+                '<div class="control-group">' +
+                  '<span class="field-label">Weight (Optional)</span>' +
+                  '<div class="weight-wrap">' +
+                    '<input type="number" step="0.5" min="0" class="input" data-field="weight" data-id="' + escapeHtml(m.id) + '" value="' + escapeHtml(m.weight) + '" placeholder="0" aria-label="Weight value" />' +
+                    '<button type="button" class="unit-pill-btn" data-action="toggle-unit" data-id="' + escapeHtml(m.id) + '" title="Toggle lb/kg for this move">' + escapeHtml(m.unit || state.tracker.globalUnit) + '</button>' +
+                  '</div>' +
+                '</div>' +
+
+                /* Band */
+                '<div class="control-group">' +
+                  '<span class="field-label">Resistance Band</span>' +
+                  '<div class="band-row">' +
+                    '<button type="button" class="band-toggle-btn' + (m.useBand ? ' active' : '') + '" data-action="toggle-band" data-id="' + escapeHtml(m.id) + '" aria-pressed="' + (m.useBand ? 'true' : 'false') + '">' +
+                      (m.useBand ? 'Band On' : 'No Band') +
+                    '</button>' +
+                    '<select class="select" style="padding:7px 8px;" data-field="bandLevel" data-id="' + escapeHtml(m.id) + '" aria-label="Band tension level">' + optionsHtml + '</select>' +
+                  '</div>' +
+                '</div>' +
+
+                /* Effort 1-4 */
+                '<div class="control-group">' +
+                  '<span class="field-label">Effort / Pacing Ceiling</span>' +
+                  '<div class="effort-meter">' +
+                    dotsHtml +
+                    '<span class="effort-text' + (effort === 4 ? ' ceiling' : '') + '">' + escapeHtml(effortLabelText(effort)) + '</span>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="move-notes-row">' +
+                '<input type="text" class="input" style="padding:7px 10px;" data-field="notes" data-id="' + escapeHtml(m.id) + '" value="' + escapeHtml(m.notes) + '" placeholder="ROM, pacing cues, comfort or flare notes..." aria-label="Move notes" />' +
+                '<input type="text" class="input" style="padding:7px 10px;" data-field="bandNote" data-id="' + escapeHtml(m.id) + '" value="' + escapeHtml(m.bandNote) + '" placeholder="Band note (color, loop, anchor)" aria-label="Custom band note" />' +
+              '</div>' +
+
+              (function () {
+                const logs = ensureSetLogs(m);
+                const isOpen = Boolean(state.expandedMoveSets[m.id]);
+                const summaryStr = logs.length + ' set' + (logs.length === 1 ? '' : 's') + ' logged individually';
+                const setRowsHtml = isOpen
+                  ? logs.map(function (sl, sIdx) {
+                      const slBandOpts = bandOptions.map(function (opt) {
+                        return '<option value="' + opt + '"' + (sl.bandLevel === opt ? ' selected' : '') + '>' + opt + '</option>';
+                      }).join('');
+                      return (
+                        '<div class="set-log-row">' +
+                          '<span class="set-num">Set ' + (sIdx + 1) + '</span>' +
+                          '<input type="text" class="input" style="padding:5px 8px; font-size:0.8rem;" data-set-field="reps" data-id="' + escapeHtml(m.id) + '" data-set-idx="' + sIdx + '" value="' + escapeHtml(sl.reps) + '" placeholder="Reps/time" aria-label="Set ' + (sIdx + 1) + ' reps" />' +
+                          '<input type="number" step="0.5" min="0" class="input" style="padding:5px 8px; font-size:0.8rem;" data-set-field="weight" data-id="' + escapeHtml(m.id) + '" data-set-idx="' + sIdx + '" value="' + escapeHtml(sl.weight) + '" placeholder="Wt (' + escapeHtml(m.unit || state.tracker.globalUnit) + ')" aria-label="Set ' + (sIdx + 1) + ' weight" />' +
+                          '<select class="select set-band-select" style="padding:5px 8px; font-size:0.8rem;" data-set-field="bandLevel" data-id="' + escapeHtml(m.id) + '" data-set-idx="' + sIdx + '" aria-label="Set ' + (sIdx + 1) + ' band">' + slBandOpts + '</select>' +
+                          '<button type="button" class="btn btn-ghost btn-icon" style="width:28px;height:28px;" data-action="remove-set-log" data-id="' + escapeHtml(m.id) + '" data-set-idx="' + sIdx + '" title="Remove set" aria-label="Remove set ' + (sIdx + 1) + '">&times;</button>' +
+                        '</div>'
+                      );
+                    }).join('')
+                  : '';
+                return (
+                  '<div class="set-logs-wrap">' +
+                    '<div class="set-logs-header">' +
+                      '<span style="font-size:0.78rem; color:var(--text-secondary); font-weight:600;">' + escapeHtml(summaryStr) + '</span>' +
+                      '<div style="display:flex; gap:6px;">' +
+                        '<button type="button" class="btn btn-sm" style="padding:4px 9px; font-size:0.76rem;" data-action="add-set-log" data-id="' + escapeHtml(m.id) + '">+ Add Set</button>' +
+                        '<button type="button" class="btn btn-ghost btn-sm" style="padding:4px 9px; font-size:0.76rem;" data-action="toggle-set-panel" data-id="' + escapeHtml(m.id) + '">' + (isOpen ? 'Hide Sets' : 'Log Sets') + '</button>' +
+                      '</div>' +
+                    '</div>' +
+                    setRowsHtml +
+                  '</div>'
+                );
+              })() +
+            '</article>'
+          );
+        }).join('');
+
+        renderSummaryBar();
+      }
+
+      function addEmptyMove() {
+        state.tracker.moves.push({
+          id: uid('mv'),
+          timestamp: '',
+          name: 'New Move',
+          sets: 1,
+          reps: '8 reps',
+          weight: '',
+          unit: state.tracker.globalUnit || 'lb',
+          useBand: false,
+          bandLevel: 'None',
+          bandNote: '',
+          effort: 2,
+          notes: '',
+          completed: false
+        });
+        persistTracker();
+        renderMovesList();
+        showToast('Added a new move row.');
+      }
+
+      /* ===========================
+         RENDER: FEATURED WORKOUTS
+         =========================== */
+      function renderWorkoutFilters() {
+        const wrap = document.getElementById('workoutFilters');
+        wrap.innerHTML = WORKOUT_CATEGORIES.map(function (cat) {
+          return (
+            '<button type="button" class="chip' + (state.workoutFilter === cat ? ' active' : '') + '" data-workout-filter="' + escapeHtml(cat) + '">' +
+              escapeHtml(cat) +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      function renderWorkoutsGrid() {
+        const grid = document.getElementById('workoutsGrid');
+        const list = state.workoutFilter === 'All'
+          ? FEATURED_WORKOUTS
+          : FEATURED_WORKOUTS.filter(function (w) { return w.categories.indexOf(state.workoutFilter) !== -1; });
+
+        grid.innerHTML = list.map(function (w) {
+          const badges = w.categories.slice(0, 2).map(function (c) {
+            return '<span class="badge badge-sage">' + escapeHtml(c) + '</span>';
+          }).join(' ');
+          const previewItems = w.moves.slice(0, 3).map(function (mv) {
+            return '<li>' + escapeHtml(mv.name) + ' <span style="color:var(--text-muted);">(' + escapeHtml(mv.reps) + ')</span></li>';
+          }).join('');
+          const extraCount = w.moves.length - 3;
+
+          return (
+            '<article class="workout-card">' +
+              '<div style="display:flex; gap:6px; flex-wrap:wrap;">' + badges + '</div>' +
+              '<h3>' + escapeHtml(w.title) + '</h3>' +
+              '<div class="workout-meta-row">' +
+                '<span class="workout-meta-item"><strong>' + escapeHtml(w.duration) + '</strong> total</span>' +
+                '<span class="workout-meta-item">' + escapeHtml(w.dose) + '</span>' +
+              '</div>' +
+              '<div style="font-size:0.82rem; color:var(--text-secondary);"><strong>Equipment:</strong> ' + escapeHtml(w.equipment) + '</div>' +
+              '<div class="pacing-box"><strong>Pacing note:</strong> ' + escapeHtml(w.pacing) + '</div>' +
+              '<ul class="workout-moves-preview">' + previewItems + (extraCount > 0 ? '<li style="color:var(--text-muted);">+' + extraCount + ' more moves</li>' : '') + '</ul>' +
+              '<div class="card-footer">' +
+                '<span style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">' + w.moves.length + ' moves</span>' +
+                '<button type="button" class="btn btn-primary btn-sm" data-load-workout="' + escapeHtml(w.id) + '">Load into Tracker</button>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      /* ===========================
+         RENDER: ARTICLES & GUIDES
+         =========================== */
+      function renderArticleFilters() {
+        const wrap = document.getElementById('articleFilters');
+        wrap.innerHTML = ARTICLE_CATEGORIES.map(function (cat) {
+          return (
+            '<button type="button" class="chip' + (state.articleFilter === cat ? ' active' : '') + '" data-article-filter="' + escapeHtml(cat) + '">' +
+              escapeHtml(cat) +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      function renderArticleSvg(key) {
+        const fn = ART_SVGS[key] || ART_SVGS.snacks;
+        return fn();
+      }
+
+      function renderArticlesGrid() {
+        const grid = document.getElementById('articlesGrid');
+        const countEl = document.getElementById('articleResultCount');
+        const all = getAllArticles();
+        const q = (state.articleSearch || '').trim().toLowerCase();
+        const filtered = all.filter(function (a) {
+          const matchesCat = state.articleFilter === 'All' ||
+            a.primaryCategory === state.articleFilter ||
+            (Array.isArray(a.categories) && a.categories.indexOf(state.articleFilter) !== -1);
+          if (!matchesCat) return false;
+          if (!q) return true;
+          const hay = [
+            a.title,
+            a.excerpt,
+            a.primaryCategory,
+            (a.categories || []).join(' '),
+            (a.body || []).join(' '),
+            (a.takeaways || []).join(' ')
+          ].join(' ').toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        if (countEl) {
+          countEl.textContent = filtered.length + ' article' + (filtered.length === 1 ? '' : 's');
+        }
+
+        if (!filtered.length) {
+          grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><h3>No matching articles found</h3><p>' + (q ? 'Try a different keyword or clear the search box to browse all guides.' : 'Use "+ Draft / Import Article" to add your first guide here.') + '</p></div>';
+          renderNavCounts();
+          return;
+        }
+
+        grid.innerHTML = filtered.map(function (a) {
+          return (
+            '<article class="article-card" tabindex="0" role="button" data-open-article="' + escapeHtml(a.id) + '" aria-label="Read article: ' + escapeHtml(a.title) + '">' +
+              '<div class="article-art">' + renderArticleSvg(a.art) + '</div>' +
+              '<div class="article-body">' +
+                '<div class="article-meta">' +
+                  '<span class="badge ' + (a.isCustom ? 'badge-yellow' : 'badge-sage') + '">' + escapeHtml(a.primaryCategory) + (a.isCustom ? ' &middot; Draft' : '') + '</span>' +
+                  '<span>' + escapeHtml(a.readTime) + ' min read</span>' +
+                '</div>' +
+                '<h3>' + escapeHtml(a.title) + '</h3>' +
+                '<p>' + escapeHtml(a.excerpt) + '</p>' +
+                '<div class="article-footer">' +
+                  '<span>Read guide</span>' +
+                  '<span>&rarr;</span>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+        renderNavCounts();
+      }
+
+      function openArticleReader(articleId) {
+        const article = getAllArticles().find(function (a) { return a.id === articleId; });
+        if (!article) return;
+        state.activeArticleId = articleId;
+
+        document.getElementById('readerModalHeading').textContent = article.primaryCategory;
+        const bodyEl = document.getElementById('articleModalBody');
+        const paragraphsHtml = article.body.map(function (p) {
+          return '<p>' + escapeHtml(p) + '</p>';
+        }).join('');
+        const takeawaysHtml = (article.takeaways && article.takeaways.length)
+          ? (
+              '<div class="takeaways-box">' +
+                '<h4>Key Takeaways</h4>' +
+                '<ul>' + article.takeaways.map(function (t) { return '<li>' + escapeHtml(t) + '</li>'; }).join('') + '</ul>' +
+              '</div>'
+            )
+          : '';
+
+        bodyEl.innerHTML = (
+          '<div class="reader-art">' + renderArticleSvg(article.art) + '</div>' +
+          '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
+            '<span class="badge badge-sage">' + escapeHtml(article.primaryCategory) + '</span>' +
+            '<span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">' + escapeHtml(article.readTime) + ' min read</span>' +
+          '</div>' +
+          '<h2 class="reader-title">' + escapeHtml(article.title) + '</h2>' +
+          '<div class="reader-body">' + paragraphsHtml + '</div>' +
+          takeawaysHtml +
+          '<div class="edu-note">General educational content only &mdash; not individualized medical advice. Always adapt movement, pacing, and nutrition choices to your body and qualified care team.</div>'
+        );
+
+        const delBtn = document.getElementById('deleteCustomArticleBtn');
+        delBtn.style.display = article.isCustom ? 'inline-flex' : 'none';
+        document.getElementById('articleModal').classList.add('open');
+      }
+
+      function closeArticleReader() {
+        document.getElementById('articleModal').classList.remove('open');
+        state.activeArticleId = null;
+      }
+
+      /* ===========================
+         RENDER: MY LOG
+         =========================== */
+      function formatDate(iso) {
+        try {
+          const d = new Date(iso);
+          return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) +
+            ' \u00b7 ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+        } catch (err) {
+          return String(iso || '');
+        }
+      }
+
+      function renderMiniDots(avg) {
+        const rounded = Math.round(Number(avg) || 0);
+        return '<span class="mini-dots" aria-label="Average effort ' + escapeHtml(avg) + ' out of 4">' +
+          [1, 2, 3, 4].map(function (n) {
+            return '<span class="mini-dot' + (n <= rounded ? ' filled' : '') + '"></span>';
+          }).join('') +
+        '</span>';
+      }
+
+      function renderLogList() {
+        const container = document.getElementById('logList');
+        const q = state.logSearch.trim().toLowerCase();
+
+        const filtered = state.logs.filter(function (entry) {
+          const entryTags = Array.isArray(entry.tags) ? entry.tags : [];
+          if (state.logTagFilter !== 'All' && entryTags.indexOf(state.logTagFilter) === -1) return false;
+          if (!q) return true;
+          const hay = [
+            entry.title,
+            entry.sourceUrl || '',
+            entryTags.join(' '),
+            (entry.moves || []).map(function (m) {
+              return [m.name, m.bandLevel, m.bandNote, m.notes].join(' ');
+            }).join(' ')
+          ].join(' ').toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        document.getElementById('logResultCount').textContent = filtered.length + ' session' + (filtered.length === 1 ? '' : 's');
+
+        if (!filtered.length) {
+          container.innerHTML = (
+            '<div class="empty-state">' +
+              '<h3>' + (q ? 'No matching sessions found' : 'No saved sessions yet') + '</h3>' +
+              '<p>' + (q ? 'Try clearing your search or searching by band level or move name.' : 'Track a workout in the Video Tracker tab and click "Save Session to Log" to record your progress.') + '</p>' +
+            '</div>'
+          );
+          renderNavCounts();
+          return;
+        }
+
+        container.innerHTML = filtered.map(function (entry) {
+          const stats = computeStats(entry.moves || []);
+          const expanded = state.expandedLogId === entry.id;
+          const rowsHtml = (entry.moves || []).map(function (m) {
+            const bandInfo = m.useBand && m.bandLevel && m.bandLevel !== 'None'
+              ? escapeHtml(m.bandLevel) + (m.bandNote ? ' (' + escapeHtml(m.bandNote) + ')' : '')
+              : '&mdash;';
+            const wt = m.weight !== '' && m.weight != null ? escapeHtml(m.weight) + ' ' + escapeHtml(m.unit || 'lb') : '&mdash;';
+            return (
+              '<tr>' +
+                '<td><strong>' + escapeHtml(m.name) + '</strong>' + (m.completed ? ' <span style="color:var(--accent);">&#10003;</span>' : '') + '</td>' +
+                '<td>' + escapeHtml(m.sets) + ' &times; ' + escapeHtml(m.reps) + '</td>' +
+                '<td>' + wt + '</td>' +
+                '<td>' + bandInfo + '</td>' +
+                '<td>' + escapeHtml(m.effort || '&mdash;') + '/4</td>' +
+                '<td style="color:var(--text-secondary);">' + escapeHtml(m.notes || '') + '</td>' +
+              '</tr>'
+            );
+          }).join('');
+
+          return (
+            '<article class="log-card">' +
+              '<div class="log-card-header">' +
+                '<div>' +
+                  '<h3 class="log-card-title">' +
+                    escapeHtml(entry.title) +
+                    (entry.isSample ? '<span class="badge badge-yellow">Sample</span>' : '') +
+                  '</h3>' +
+                  '<div class="log-date">' + escapeHtml(formatDate(entry.date)) +
+                    (entry.sourceUrl ? ' &middot; <a href="' + escapeHtml(entry.sourceUrl) + '" target="_blank" rel="noopener noreferrer">Source video</a>' : '') +
+                  '</div>' +
+                '</div>' +
+                '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+                  '<button type="button" class="btn btn-sm" data-log-toggle="' + escapeHtml(entry.id) + '">' + (expanded ? 'Hide Moves' : 'View Moves') + '</button>' +
+                  '<button type="button" class="btn btn-primary btn-sm" data-log-rerun="' + escapeHtml(entry.id) + '">Re-run</button>' +
+                  '<button type="button" class="btn btn-ghost btn-sm" data-log-delete="' + escapeHtml(entry.id) + '" aria-label="Delete session">&times;</button>' +
+                '</div>' +
+              '</div>' +
+
+              (Array.isArray(entry.tags) && entry.tags.length
+                ? '<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;">' +
+                    entry.tags.map(function (t) {
+                      const cls = (t === 'Flare Day' || t === 'Low Energy') ? 'badge badge-coral' : 'badge badge-sage';
+                      return '<span class="' + cls + '">' + escapeHtml(t) + '</span>';
+                    }).join('') +
+                  '</div>'
+                : '') +
+
+              '<div class="log-metrics">' +
+                '<span class="log-metric">Moves: <strong>' + stats.completed + ' / ' + stats.total + '</strong></span>' +
+                '<span class="log-metric">Sets: <strong>' + stats.totalSets + '</strong></span>' +
+                '<span class="log-metric">Bands used: <strong>' + stats.bandsUsed + '</strong></span>' +
+                '<span class="log-metric">Avg effort: <strong>' + (stats.avgEffort || '\u2014') + '</strong>' + (stats.avgEffort ? renderMiniDots(stats.avgEffort) : '') + '</span>' +
+              '</div>' +
+
+              (expanded
+                ? (
+                    '<div class="log-details">' +
+                      '<table class="log-table">' +
+                        '<thead><tr><th>Move</th><th>Sets &amp; Reps</th><th>Weight</th><th>Band</th><th>Effort</th><th>Notes</th></tr></thead>' +
+                        '<tbody>' + rowsHtml + '</tbody>' +
+                      '</table>' +
+                    '</div>'
+                  )
+                : '') +
+            '</article>'
+          );
+        }).join('');
+
+        renderNavCounts();
+      }
+
+      /* ===========================
+         EXPORT HELPERS
+         =========================== */
+      function downloadFile(filename, content, mimeType) {
+        try {
+          const blob = new Blob([content], { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          showToast('Exported ' + filename);
+        } catch (err) {
+          showToast('Could not trigger download in this preview.', 'coral');
+        }
+      }
+
+      function csvCell(val) {
+        const s = String(val == null ? '' : val);
+        if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+        return s;
+      }
+
+      function slugify(str) {
+        return String(str || 'session').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'session';
+      }
+
+      /* ===========================
+         EVENT WIRING
+         =========================== */
+      function wireEvents() {
+
+        // Daily Check Strip
+        document.getElementById('toggleDailyCheckBtn').addEventListener('click', function () {
+          state.dailyCheckCollapsed = !state.dailyCheckCollapsed;
+          renderDailyCheck();
+        });
+
+        document.getElementById('dailyCheckBody').addEventListener('click', function (e) {
+          const stepBtn = e.target.closest('[data-check-action]');
+          if (stepBtn) {
+            const check = getTodayCheck();
+            const f = stepBtn.dataset.checkField;
+            const delta = stepBtn.dataset.checkAction === 'inc' ? 1 : -1;
+            check[f] = Math.max(0, Math.min(30, (parseInt(check[f], 10) || 0) + delta));
+            persistDailyChecks();
+            renderDailyCheck();
+            renderRecentChecksInLog();
+            return;
+          }
+          const eBtn = e.target.closest('[data-daily-energy]');
+          if (eBtn) {
+            const check = getTodayCheck();
+            check.energy = parseInt(eBtn.dataset.dailyEnergy, 10) || 1;
+            persistDailyChecks();
+            renderDailyCheck();
+            renderRecentChecksInLog();
+          }
+        });
+
+        // Rest / Pacing Timer
+        document.querySelectorAll('.timer-preset-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            setTimerDuration(btn.dataset.timerPreset);
+          });
+        });
+        document.getElementById('timerCustomInput').addEventListener('change', function (e) {
+          setTimerDuration(e.target.value);
+        });
+        document.getElementById('timerStartPauseBtn').addEventListener('click', toggleTimer);
+        document.getElementById('timerResetBtn').addEventListener('click', function () {
+          setTimerDuration(state.timer.totalSeconds);
+        });
+        document.getElementById('timerChimeBtn').addEventListener('click', function () {
+          state.timer.chimeOn = !state.timer.chimeOn;
+          renderTimer();
+        });
+
+        // Session Tags in Tracker
+        document.getElementById('trackerSessionTags').addEventListener('click', function (e) {
+          const pill = e.target.closest('[data-toggle-session-tag]');
+          if (!pill) return;
+          const tag = pill.dataset.toggleSessionTag;
+          if (!Array.isArray(state.tracker.tags)) state.tracker.tags = [];
+          const i = state.tracker.tags.indexOf(tag);
+          if (i === -1) state.tracker.tags.push(tag);
+          else state.tracker.tags.splice(i, 1);
+          persistTracker();
+          renderTrackerSessionTags();
+        });
+
+        // Log Tag Filters
+        document.getElementById('logTagFilters').addEventListener('click', function (e) {
+          const chip = e.target.closest('[data-log-tag-filter]');
+          if (!chip) return;
+          state.logTagFilter = chip.dataset.logTagFilter;
+          renderLogTagFilters();
+          renderLogList();
+        });
+
+        // Theme toggle
+        document.getElementById('themeToggleBtn').addEventListener('click', function () {
+          applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+        });
+
+        // Navigation tabs
+        document.querySelectorAll('.nav-tab').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            switchTab(btn.dataset.tab);
+          });
+        });
+
+        // URL preview
+        function handlePreviewUrl() {
+          const urlInput = document.getElementById('youtubeUrlInput');
+          const status = document.getElementById('urlStatus');
+          const val = urlInput.value.trim();
+          state.tracker.videoUrl = val;
+
+          if (!val) {
+            state.tracker.videoId = '';
+            status.textContent = '';
+            status.className = 'url-status';
+            persistTracker();
+            renderVideoPreview();
+            return;
+          }
+
+          const extracted = extractYouTubeId(val);
+          if (extracted) {
+            state.tracker.videoId = extracted;
+            state.tracker.useFallbackPreview = false;
+            status.textContent = '\u2713 Valid YouTube video detected (' + extracted + ').';
+            status.className = 'url-status ok';
+            persistTracker();
+            renderVideoPreview();
+          } else {
+            state.tracker.videoId = '';
+            status.textContent = 'Could not find a valid 11-character YouTube video ID. Check your link format (watch?v=, youtu.be/, or shorts/).';
+            status.className = 'url-status err';
+            persistTracker();
+            renderVideoPreview();
+          }
+        }
+
+        document.getElementById('previewUrlBtn').addEventListener('click', handlePreviewUrl);
+        document.getElementById('youtubeUrlInput').addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handlePreviewUrl();
+          }
+        });
+
+        document.getElementById('toggleEmbedBtn').addEventListener('click', function () {
+          state.tracker.useFallbackPreview = !state.tracker.useFallbackPreview;
+          persistTracker();
+          renderVideoPreview();
+        });
+
+        // Load Demo Video
+        document.getElementById('loadDemoBtn').addEventListener('click', function () {
+          state.tracker.sessionTitle = DEMO_WORKOUT.title;
+          state.tracker.videoUrl = DEMO_WORKOUT.url;
+          state.tracker.videoId = extractYouTubeId(DEMO_WORKOUT.url) || '';
+          state.tracker.chaptersText = DEMO_WORKOUT.chaptersText;
+          state.tracker.useFallbackPreview = true;
+          state.tracker.moves = DEMO_WORKOUT.moves.map(function (m) {
+            return Object.assign({ id: uid('mv') }, m);
+          });
+
+          document.getElementById('youtubeUrlInput').value = DEMO_WORKOUT.url;
+          document.getElementById('chaptersInput').value = DEMO_WORKOUT.chaptersText;
+          document.getElementById('sessionTitleInput').value = DEMO_WORKOUT.title;
+          const status = document.getElementById('urlStatus');
+          status.textContent = '\u2713 Demo workout loaded with 6 paced moves.';
+          status.className = 'url-status ok';
+
+          persistTracker();
+          renderVideoPreview();
+          renderMovesList();
+          showToast('Demo workout & chapters loaded!');
+        });
+
+        // Build tracker from chapters (tries Netlify serverless function first when hosted, gracefully falls back locally)
+        document.getElementById('buildTrackerBtn').addEventListener('click', async function () {
+          const btn = document.getElementById('buildTrackerBtn');
+          const chaptersEl = document.getElementById('chaptersInput');
+          const urlEl = document.getElementById('youtubeUrlInput');
+          const statusEl = document.getElementById('urlStatus');
+          const urlVal = urlEl.value.trim();
+          let text = chaptersEl.value;
+
+          if (urlVal) {
+            state.tracker.videoUrl = urlVal;
+            const vid = extractYouTubeId(urlVal);
+            if (vid) state.tracker.videoId = vid;
+          }
+
+          // When hosted over http(s) and a YouTube URL is entered with no pasted chapters yet, try Netlify function
+          const isHttp = window.location && (window.location.protocol === 'https:' || window.location.protocol === 'http:');
+          if (isHttp && urlVal && extractYouTubeId(urlVal) && !text.trim()) {
+            const origLabel = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Parsing video...';
+            try {
+              const resp = await fetch('/.netlify/functions/parse-video?url=' + encodeURIComponent(urlVal));
+              if (resp.ok) {
+                const data = await resp.json();
+                if (data && data.title && (!state.tracker.sessionTitle || state.tracker.sessionTitle.indexOf('Demo:') === 0 || state.tracker.sessionTitle === 'Untitled Movement Snack')) {
+                  state.tracker.sessionTitle = data.title;
+                  document.getElementById('sessionTitleInput').value = data.title;
+                }
+                if (data && Array.isArray(data.chapters) && data.chapters.length) {
+                  text = data.chapters.map(function (c) {
+                    return (c.timestamp ? c.timestamp + ' ' : '') + (c.title || c.name || '');
+                  }).join('\n');
+                  chaptersEl.value = text;
+                  if (statusEl) {
+                    statusEl.textContent = '\u2713 Auto-extracted ' + data.chapters.length + ' chapters from video.';
+                    statusEl.className = 'url-status ok';
+                  }
+                } else if (data && data.title && statusEl) {
+                  statusEl.textContent = '\u2713 Video found: "' + data.title + '" (no chapters in description — paste moves below).';
+                  statusEl.className = 'url-status ok';
+                }
+              }
+            } catch (err) {
+              /* Gracefully fall back to client-side chapter parsing when local or on GitHub Pages */
+            } finally {
+              btn.disabled = false;
+              btn.textContent = origLabel;
+            }
+          }
+
+          state.tracker.chaptersText = text;
+          const parsed = parseChaptersText(text);
+          if (!parsed.length) {
+            showToast('Paste at least one chapter or move line first.', 'coral');
+            return;
+          }
+          parsed.forEach(function (m) { ensureSetLogs(m); });
+          state.tracker.moves = parsed;
+          persistTracker();
+          renderVideoPreview();
+          renderMovesList();
+          showToast('Built ' + parsed.length + ' move rows from your chapters.');
+        });
+
+        document.getElementById('appendMovesBtn').addEventListener('click', function () {
+          const text = document.getElementById('chaptersInput').value;
+          const parsed = parseChaptersText(text);
+          if (!parsed.length) {
+            showToast('Paste at least one chapter or move line to append.', 'coral');
+            return;
+          }
+          state.tracker.moves = state.tracker.moves.concat(parsed);
+          persistTracker();
+          renderMovesList();
+          showToast('Appended ' + parsed.length + ' moves.');
+        });
+
+        document.getElementById('clearInputsBtn').addEventListener('click', function () {
+          document.getElementById('youtubeUrlInput').value = '';
+          document.getElementById('chaptersInput').value = '';
+          document.getElementById('urlStatus').textContent = '';
+          state.tracker.videoUrl = '';
+          state.tracker.videoId = '';
+          state.tracker.chaptersText = '';
+          persistTracker();
+          renderVideoPreview();
+        });
+
+        // Session title & global unit
+        document.getElementById('sessionTitleInput').addEventListener('input', function (e) {
+          state.tracker.sessionTitle = e.target.value;
+          persistTracker();
+        });
+
+        function setGlobalUnit(unit) {
+          state.tracker.globalUnit = unit;
+          document.getElementById('globalLbBtn').classList.toggle('active', unit === 'lb');
+          document.getElementById('globalKgBtn').classList.toggle('active', unit === 'kg');
+          state.tracker.moves.forEach(function (m) { m.unit = unit; });
+          persistTracker();
+          renderMovesList();
+          showToast('Switched weights to ' + unit + '.');
+        }
+
+        document.getElementById('globalLbBtn').addEventListener('click', function () { setGlobalUnit('lb'); });
+        document.getElementById('globalKgBtn').addEventListener('click', function () { setGlobalUnit('kg'); });
+
+        document.getElementById('addMoveBtn').addEventListener('click', addEmptyMove);
+
+        document.getElementById('clearTrackerBtn').addEventListener('click', function () {
+          if (!state.tracker.moves.length) return;
+          openConfirm('Reset Move List', 'Remove all moves from the current tracker? Your saved sessions in My Log will stay safe.', function () {
+            state.tracker.moves = [];
+            persistTracker();
+            renderMovesList();
+            showToast('Tracker cleared.');
+          });
+        });
+
+        // Delegated events inside movesList
+        const movesList = document.getElementById('movesList');
+        movesList.addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          const id = btn.dataset.id;
+          const action = btn.dataset.action;
+          const idx = state.tracker.moves.findIndex(function (m) { return m.id === id; });
+          if (idx === -1) return;
+          const move = state.tracker.moves[idx];
+
+          if (action === 'toggle-complete') {
+            move.completed = !move.completed;
+          } else if (action === 'delete-move') {
+            state.tracker.moves.splice(idx, 1);
+          } else if (action === 'inc-sets') {
+            move.sets = Math.min(30, (parseInt(move.sets, 10) || 0) + 1);
+            const logs = ensureSetLogs(move);
+            if (logs.length < move.sets && logs.length < 12) {
+              const last = logs[logs.length - 1] || { reps: move.reps || '10 reps', weight: move.weight || '', bandLevel: move.bandLevel || 'None' };
+              logs.push({ reps: last.reps, weight: last.weight, bandLevel: last.bandLevel });
+            }
+          } else if (action === 'dec-sets') {
+            move.sets = Math.max(0, (parseInt(move.sets, 10) || 0) - 1);
+            const logs = ensureSetLogs(move);
+            if (logs.length > 1 && logs.length > move.sets) logs.pop();
+          } else if (action === 'toggle-unit') {
+            move.unit = move.unit === 'kg' ? 'lb' : 'kg';
+          } else if (action === 'toggle-band') {
+            move.useBand = !move.useBand;
+            if (move.useBand && move.bandLevel === 'None') move.bandLevel = 'Light';
+            if (!move.useBand) move.bandLevel = 'None';
+          } else if (action === 'set-effort') {
+            move.effort = parseInt(btn.dataset.effort, 10) || 1;
+          } else if (action === 'toggle-set-panel') {
+            state.expandedMoveSets[move.id] = !state.expandedMoveSets[move.id];
+          } else if (action === 'add-set-log') {
+            const logs = ensureSetLogs(move);
+            const last = logs[logs.length - 1] || { reps: move.reps || '10 reps', weight: move.weight || '', bandLevel: move.bandLevel || 'None' };
+            logs.push({ reps: last.reps, weight: last.weight, bandLevel: last.bandLevel });
+            move.sets = logs.length;
+            state.expandedMoveSets[move.id] = true;
+          } else if (action === 'remove-set-log') {
+            const sIdx = parseInt(btn.dataset.setIdx, 10);
+            const logs = ensureSetLogs(move);
+            if (logs.length > 1 && !isNaN(sIdx)) {
+              logs.splice(sIdx, 1);
+              move.sets = logs.length;
+            }
+          }
+
+          persistTracker();
+          renderMovesList();
+        });
+
+        movesList.addEventListener('input', function (e) {
+          const el = e.target;
+          if (el.dataset.setField) {
+            const move = state.tracker.moves.find(function (m) { return m.id === el.dataset.id; });
+            const sIdx = parseInt(el.dataset.setIdx, 10);
+            if (move && !isNaN(sIdx)) {
+              const logs = ensureSetLogs(move);
+              if (logs[sIdx]) {
+                logs[sIdx][el.dataset.setField] = el.value;
+                persistTracker();
+              }
+            }
+            return;
+          }
+          const field = el.dataset.field;
+          const id = el.dataset.id;
+          if (!field || !id) return;
+          const move = state.tracker.moves.find(function (m) { return m.id === id; });
+          if (!move) return;
+
+          if (field === 'sets') {
+            move.sets = Math.max(0, parseInt(el.value, 10) || 0);
+            renderSummaryBar();
+          } else if (field === 'bandLevel') {
+            move.bandLevel = el.value;
+            move.useBand = el.value !== 'None';
+            persistTracker();
+            renderMovesList();
+            return;
+          } else {
+            move[field] = el.value;
+          }
+          persistTracker();
+        });
+
+        movesList.addEventListener('change', function (e) {
+          const el = e.target;
+          if (el.dataset.setField === 'bandLevel') {
+            const move = state.tracker.moves.find(function (m) { return m.id === el.dataset.id; });
+            const sIdx = parseInt(el.dataset.setIdx, 10);
+            if (move && !isNaN(sIdx)) {
+              const logs = ensureSetLogs(move);
+              if (logs[sIdx]) {
+                logs[sIdx].bandLevel = el.value;
+                if (el.value !== 'None') { move.useBand = true; move.bandLevel = el.value; }
+                persistTracker();
+                renderSummaryBar();
+              }
+            }
+            return;
+          }
+          if (el.dataset.field === 'bandLevel') {
+            const move = state.tracker.moves.find(function (m) { return m.id === el.dataset.id; });
+            if (move) {
+              move.bandLevel = el.value;
+              move.useBand = el.value !== 'None';
+              persistTracker();
+              renderMovesList();
+            }
+          }
+        });
+
+        // Save Session to Log
+        document.getElementById('saveSessionBtn').addEventListener('click', function () {
+          if (!state.tracker.moves.length) {
+            showToast('Add at least one move before saving to My Log.', 'coral');
+            return;
+          }
+          const entry = {
+            id: uid('log'),
+            isSample: false,
+            date: new Date().toISOString(),
+            title: (state.tracker.sessionTitle || '').trim() || 'Movement Snack Session',
+            sourceUrl: state.tracker.videoUrl || '',
+            tags: Array.isArray(state.tracker.tags) ? state.tracker.tags.slice() : [],
+            moves: state.tracker.moves.map(function (m) {
+              return Object.assign({}, m, { setLogs: ensureSetLogs(m).map(function (sl) { return Object.assign({}, sl); }) });
+            })
+          };
+          state.logs.unshift(entry);
+          persistLogs();
+          renderLogList();
+          showToast('Saved "' + entry.title + '" to My Log!');
+        });
+
+        // Export JSON / CSV
+        document.getElementById('exportJsonBtn').addEventListener('click', function () {
+          const payload = {
+            exportedAt: new Date().toISOString(),
+            app: 'SnackSteady',
+            title: state.tracker.sessionTitle,
+            sourceUrl: state.tracker.videoUrl,
+            globalUnit: state.tracker.globalUnit,
+            tags: state.tracker.tags || [],
+            dailyCheckToday: getTodayCheck(),
+            moves: state.tracker.moves
+          };
+          downloadFile(slugify(state.tracker.sessionTitle) + '.json', JSON.stringify(payload, null, 2), 'application/json');
+        });
+
+        document.getElementById('exportCsvBtn').addEventListener('click', function () {
+          const headers = ['Timestamp', 'Move', 'Completed', 'Sets', 'Reps/Duration', 'Weight', 'Unit', 'Band Used', 'Band Level', 'Band Note', 'Effort (1-4)', 'Notes'];
+          const rows = state.tracker.moves.map(function (m) {
+            return [
+              m.timestamp, m.name, m.completed ? 'Yes' : 'No', m.sets, m.reps,
+              m.weight, m.unit || state.tracker.globalUnit, m.useBand ? 'Yes' : 'No',
+              m.bandLevel, m.bandNote, m.effort, m.notes
+            ].map(csvCell).join(',');
+          });
+          downloadFile(slugify(state.tracker.sessionTitle) + '.csv', [headers.join(',')].concat(rows).join('\n'), 'text/csv');
+        });
+
+        document.getElementById('exportAllLogsBtn').addEventListener('click', function () {
+          downloadFile('snacksteady-log-export.json', JSON.stringify({ exportedAt: new Date().toISOString(), logs: state.logs }, null, 2), 'application/json');
+        });
+
+        // Featured Workouts filter & load
+        document.getElementById('workoutFilters').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-workout-filter]');
+          if (!btn) return;
+          state.workoutFilter = btn.dataset.workoutFilter;
+          renderWorkoutFilters();
+          renderWorkoutsGrid();
+        });
+
+        document.getElementById('workoutsGrid').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-load-workout]');
+          if (!btn) return;
+          const w = FEATURED_WORKOUTS.find(function (item) { return item.id === btn.dataset.loadWorkout; });
+          if (!w) return;
+
+          state.tracker.sessionTitle = w.title;
+          state.tracker.videoUrl = '';
+          state.tracker.videoId = '';
+          state.tracker.chaptersText = w.moves.map(function (mv) { return mv.timestamp + ' ' + mv.name; }).join('\n');
+          state.tracker.moves = w.moves.map(function (mv) {
+            return Object.assign({ id: uid('mv'), completed: false }, mv);
+          });
+
+          document.getElementById('sessionTitleInput').value = w.title;
+          document.getElementById('youtubeUrlInput').value = '';
+          document.getElementById('chaptersInput').value = state.tracker.chaptersText;
+          document.getElementById('urlStatus').textContent = '';
+
+          persistTracker();
+          renderVideoPreview();
+          renderMovesList();
+          switchTab('tracker');
+          showToast('Loaded "' + w.title + '" into Video Tracker.');
+        });
+
+        // Articles search, filter & reader
+        document.getElementById('articleSearchInput').addEventListener('input', function (e) {
+          state.articleSearch = e.target.value;
+          renderArticlesGrid();
+        });
+
+        document.getElementById('articleFilters').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-article-filter]');
+          if (!btn) return;
+          state.articleFilter = btn.dataset.articleFilter;
+          renderArticleFilters();
+          renderArticlesGrid();
+        });
+
+        document.getElementById('articlesGrid').addEventListener('click', function (e) {
+          const card = e.target.closest('[data-open-article]');
+          if (!card) return;
+          openArticleReader(card.dataset.openArticle);
+        });
+
+        document.getElementById('articlesGrid').addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            const card = e.target.closest('[data-open-article]');
+            if (card) {
+              e.preventDefault();
+              openArticleReader(card.dataset.openArticle);
+            }
+          }
+        });
+
+        document.getElementById('closeArticleModalBtn').addEventListener('click', closeArticleReader);
+        document.getElementById('readerDoneBtn').addEventListener('click', closeArticleReader);
+
+        document.getElementById('deleteCustomArticleBtn').addEventListener('click', function () {
+          const id = state.activeArticleId;
+          if (!id) return;
+          openConfirm('Delete Draft Article', 'Remove this custom drafted article from Articles & Guides?', function () {
+            state.customArticles = state.customArticles.filter(function (a) { return a.id !== id; });
+            persistCustomArticles();
+            closeArticleReader();
+            renderArticlesGrid();
+            showToast('Draft article deleted.');
+          });
+        });
+
+        // Draft Article Modal
+        function openDraftModal() {
+          document.getElementById('draftArticleForm').reset();
+          document.getElementById('draftReadTime').value = '4';
+          document.getElementById('draftModal').classList.add('open');
+          document.getElementById('draftTitle').focus();
+        }
+
+        function closeDraftModal() {
+          document.getElementById('draftModal').classList.remove('open');
+        }
+
+        document.getElementById('openDraftArticleBtn').addEventListener('click', openDraftModal);
+        document.getElementById('closeDraftModalBtn').addEventListener('click', closeDraftModal);
+        document.getElementById('cancelDraftBtn').addEventListener('click', closeDraftModal);
+
+        document.getElementById('draftArticleForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const title = document.getElementById('draftTitle').value.trim();
+          const category = document.getElementById('draftCategory').value;
+          const readTime = Math.max(1, parseInt(document.getElementById('draftReadTime').value, 10) || 4);
+          const art = document.getElementById('draftArtPreset').value;
+          const excerpt = document.getElementById('draftExcerpt').value.trim();
+          const rawBody = document.getElementById('draftBody').value.trim();
+          const rawTakeaways = document.getElementById('draftTakeaways').value.trim();
+
+          if (!title || !excerpt || !rawBody) {
+            showToast('Please fill in title, summary, and body.', 'coral');
+            return;
+          }
+
+          const newArticle = {
+            id: uid('art'),
+            isCustom: true,
+            title: title,
+            primaryCategory: category,
+            categories: [category],
+            readTime: readTime,
+            art: art,
+            excerpt: excerpt,
+            body: rawBody.split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(Boolean),
+            takeaways: rawTakeaways ? rawTakeaways.split(/\r?\n/).map(function (t) { return t.trim(); }).filter(Boolean) : []
+          };
+
+          state.customArticles.unshift(newArticle);
+          persistCustomArticles();
+          state.articleFilter = 'All';
+          state.articleSearch = '';
+          document.getElementById('articleSearchInput').value = '';
+          renderArticleFilters();
+          renderArticlesGrid();
+          closeDraftModal();
+          showToast('Saved "' + title + '" to Articles & Guides!');
+        });
+
+        // Log search & actions
+        document.getElementById('logSearchInput').addEventListener('input', function (e) {
+          state.logSearch = e.target.value;
+          renderLogList();
+        });
+
+        document.getElementById('logList').addEventListener('click', function (e) {
+          const toggleBtn = e.target.closest('[data-log-toggle]');
+          if (toggleBtn) {
+            const id = toggleBtn.dataset.logToggle;
+            state.expandedLogId = state.expandedLogId === id ? null : id;
+            renderLogList();
+            return;
+          }
+
+          const rerunBtn = e.target.closest('[data-log-rerun]');
+          if (rerunBtn) {
+            const entry = state.logs.find(function (l) { return l.id === rerunBtn.dataset.logRerun; });
+            if (!entry) return;
+            state.tracker.sessionTitle = entry.title;
+            state.tracker.videoUrl = entry.sourceUrl || '';
+            state.tracker.videoId = extractYouTubeId(entry.sourceUrl || '') || '';
+            state.tracker.useFallbackPreview = Boolean(state.tracker.videoId);
+            state.tracker.tags = Array.isArray(entry.tags) ? entry.tags.slice() : [];
+            state.tracker.moves = (entry.moves || []).map(function (m) {
+              const mv = Object.assign({}, m, { id: uid('mv'), completed: false });
+              if (Array.isArray(m.setLogs)) mv.setLogs = m.setLogs.map(function (sl) { return Object.assign({}, sl); });
+              else ensureSetLogs(mv);
+              return mv;
+            });
+            renderTrackerSessionTags();
+            document.getElementById('sessionTitleInput').value = state.tracker.sessionTitle;
+            document.getElementById('youtubeUrlInput').value = state.tracker.videoUrl;
+            persistTracker();
+            renderVideoPreview();
+            renderMovesList();
+            switchTab('tracker');
+            showToast('Reloaded "' + entry.title + '" into Video Tracker.');
+            return;
+          }
+
+          const delBtn = e.target.closest('[data-log-delete]');
+          if (delBtn) {
+            const id = delBtn.dataset.logDelete;
+            openConfirm('Delete Session', 'Remove this workout session from My Log permanently?', function () {
+              state.logs = state.logs.filter(function (l) { return l.id !== id; });
+              persistLogs();
+              renderLogList();
+              showToast('Session deleted from My Log.');
+            });
+          }
+        });
+
+        // Confirm modal buttons
+        document.getElementById('closeConfirmBtn').addEventListener('click', closeConfirm);
+        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+        document.getElementById('confirmOkBtn').addEventListener('click', function () {
+          const fn = pendingConfirmCallback;
+          closeConfirm();
+          if (typeof fn === 'function') fn();
+        });
+
+        // Backdrop click to close modals
+        ['articleModal', 'draftModal', 'confirmModal'].forEach(function (modalId) {
+          document.getElementById(modalId).addEventListener('click', function (e) {
+            if (e.target.id === modalId) {
+              document.getElementById(modalId).classList.remove('open');
+            }
+          });
+        });
+
+        // Escape key closes open modals
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            closeArticleReader();
+            closeDraftModal();
+            closeConfirm();
+          }
+        });
+      }
+
+      /* ===========================
+         INITIALIZATION
+         =========================== */
+      function init() {
+        applyTheme(state.theme);
+
+        // Hydrate tracker inputs from state
+        document.getElementById('sessionTitleInput').value = state.tracker.sessionTitle || 'Untitled Movement Snack';
+        document.getElementById('youtubeUrlInput').value = state.tracker.videoUrl || '';
+        document.getElementById('chaptersInput').value = state.tracker.chaptersText || '';
+        document.getElementById('globalLbBtn').classList.toggle('active', state.tracker.globalUnit !== 'kg');
+        document.getElementById('globalKgBtn').classList.toggle('active', state.tracker.globalUnit === 'kg');
+
+        renderDailyCheck();
+        renderTimer();
+        renderTrackerSessionTags();
+        renderVideoPreview();
+        renderMovesList();
+        renderWorkoutFilters();
+        renderWorkoutsGrid();
+        renderArticleFilters();
+        renderArticlesGrid();
+        renderRecentChecksInLog();
+        renderLogTagFilters();
+        renderLogList();
+        renderNavCounts();
+        wireEvents();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
