@@ -1,9 +1,10 @@
 /**
- * SnackSteady — Starter Netlify Serverless Function for YouTube Video Parsing
+ * SnackSteady — Netlify Serverless Function for YouTube Video Parsing
  * Runtime: Node 18+ (zero external dependencies, uses native fetch)
  *
  * Endpoint: GET /.netlify/functions/parse-video?url=<encoded_youtube_url>
- * Returns:  { title, author, videoId, chapters: [{ timestamp, title }], note? }
+ * Alias:    GET /api/parse-video?url=<encoded_youtube_url>
+ * Returns:  { videoId, title, author, chapters: [{ timestamp, title }], note }
  */
 
 const CORS_HEADERS = {
@@ -12,6 +13,18 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Headers': 'Content-Type',
   'Content-Type': 'application/json; charset=utf-8'
 };
+
+const FETCH_TIMEOUT_MS = 6000;
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = FETCH_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 function extractYouTubeId(rawUrl) {
   const input = String(rawUrl || '').trim();
@@ -67,7 +80,6 @@ function extractChaptersFromText(text) {
 
 function extractDescriptionFromHtml(html) {
   if (!html) return '';
-  // Try extracting ytInitialPlayerResponse shortDescription
   const match = html.match(/"shortDescription":"((?:\\.|[^"\\])*)"/);
   if (match && match[1]) {
     try {
@@ -82,6 +94,14 @@ function extractDescriptionFromHtml(html) {
 exports.handler = async function (event) {
   if (event.httpMethod === 'OPTIONS') {
     return { statusCode: 204, headers: CORS_HEADERS, body: '' };
+  }
+
+  if (event.httpMethod !== 'GET') {
+    return {
+      statusCode: 405,
+      headers: CORS_HEADERS,
+      body: JSON.stringify({ error: 'Method not allowed. Use GET.' })
+    };
   }
 
   const rawUrl = (event.queryStringParameters && event.queryStringParameters.url) || '';
@@ -105,7 +125,7 @@ exports.handler = async function (event) {
   // 1. Fetch basic metadata via YouTube oEmbed
   try {
     const oembedUrl = 'https://www.youtube.com/oembed?url=' + encodeURIComponent(watchUrl) + '&format=json';
-    const oembedResp = await fetch(oembedUrl, {
+    const oembedResp = await fetchWithTimeout(oembedUrl, {
       headers: { 'User-Agent': 'SnackSteady/1.0' }
     });
     if (oembedResp.ok) {
@@ -119,7 +139,7 @@ exports.handler = async function (event) {
 
   // 2. Attempt best-effort chapter timestamp extraction from public video description
   try {
-    const pageResp = await fetch(watchUrl, {
+    const pageResp = await fetchWithTimeout(watchUrl, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (compatible; SnackSteady/1.0)',
         'Accept-Language': 'en-US,en;q=0.9'
@@ -136,7 +156,10 @@ exports.handler = async function (event) {
 
   return {
     statusCode: 200,
-    headers: CORS_HEADERS,
+    headers: {
+      ...CORS_HEADERS,
+      'Cache-Control': 'public, max-age=300, stale-while-revalidate=600'
+    },
     body: JSON.stringify({
       videoId,
       title,
