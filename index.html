@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SnackSteady — Micro-Workout Video Tracker &amp; Pacing Hub</title>
-  <meta name="description" content="A calm, energy-first micro-workout tracker and pacing hub. Track your spoons, sodium, hydration, and small plant-based meals — built for beginners, desk breaks, older adults, POTS, and EDS." />
+  <meta name="description" content="A calm, energy-first micro-workout tracker and pacing hub. Track your spoons, sodium, hydration, and small meals — built for beginners, desk breaks, older adults, POTS, and EDS." />
   <meta name="theme-color" content="#0f1412" />
   <meta property="og:title" content="SnackSteady — Micro-Workout Video Tracker &amp; Pacing Hub" />
   <meta property="og:description" content="Turn any YouTube workout into a calm, band-aware, stop-early-friendly move tracker with built-in pacing tools." />
@@ -1933,11 +1933,14 @@
       </button>
       <button class="nav-tab" role="tab" aria-selected="false" data-tab="articles" id="tab-btn-articles" type="button">
         <span>Articles &amp; Guides</span>
-        <span class="nav-count" id="navArticlesCount">13</span>
+        <span class="nav-count" id="navArticlesCount">19</span>
       </button>
       <button class="nav-tab" role="tab" aria-selected="false" data-tab="log" id="tab-btn-log" type="button">
         <span>My Log</span>
         <span class="nav-count" id="navLogCount">1</span>
+      </button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-tab="info" id="tab-btn-info" type="button">
+        <span>Info &amp; Support</span>
       </button>
     </nav>
   </header>
@@ -1951,7 +1954,7 @@
         <div class="hero-copy">
           <span class="hero-eyebrow">&#9679; Energy-First Movement &amp; Pacing</span>
           <h2>Move with the energy you have today</h2>
-          <p>Check your spoons, turn any YouTube workout into a calm move list you can stop early or resume anytime, and pair movement with hydration, sodium, and small plant-based meals.</p>
+          <p>Check your spoons, turn any YouTube workout into a calm move list you can stop early or resume anytime, and pair movement with hydration, sodium, and small meals.</p>
         </div>
         <div class="hero-actions">
           <button id="loadDemoBtn" class="btn btn-primary" type="button">Load Demo Video</button>
@@ -1987,7 +1990,7 @@
             </div>
           </div>
           <div class="check-tile">
-            <span class="check-tile-label">Small Plant Meals</span>
+            <span class="check-tile-label">Small Meals</span>
             <div class="check-stepper">
               <button type="button" class="stepper-btn" data-check-action="dec" data-check-field="meals" aria-label="Decrease small meals">&minus;</button>
               <span class="check-value" id="checkMealsVal">0</span>
@@ -2198,6 +2201,28 @@
         </div>
       </div>
 
+      <div class="hero-banner" style="margin-bottom:18px; padding:18px 22px;">
+        <div class="hero-copy">
+          <span class="hero-eyebrow">&#10024; Celebration Board</span>
+          <h3 style="margin:0; font-size:1.18rem; font-weight:800;">Celebrating what your body did and can do</h3>
+          <p style="margin:4px 0 0; font-size:0.86rem;">No streaks, no guilt, no all-or-nothing rules. Every logged minute and gentle check-in is a win worth noticing.</p>
+        </div>
+        <div class="summary-stats" style="gap:20px;">
+          <div class="stat-item">
+            <span class="stat-value accent" id="celebrateSessions">0</span>
+            <span class="stat-label">Sessions</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value" id="celebrateMoves">0</span>
+            <span class="stat-label">Moves Done</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value yellow" id="celebrateSets">0</span>
+            <span class="stat-label">Sets Logged</span>
+          </div>
+        </div>
+      </div>
+
       <div id="recentChecksWrap" style="margin-bottom:18px;">
         <span class="field-label" style="margin-bottom:8px;">Recent SnackSteady Daily Checks</span>
         <div id="recentChecksGrid" class="recent-checks-grid"></div>
@@ -2217,6 +2242,48 @@
       <div id="logTagFilters" class="chip-row" role="group" aria-label="Filter logs by session tag"></div>
 
       <div id="logList" class="log-list"></div>
+    </section>
+
+    <!-- ===========================
+         VIEW 5: INFO & SUPPORT
+         =========================== -->
+    <section id="view-info" class="view-panel" role="tabpanel" aria-labelledby="tab-btn-info">
+      <div class="hero-banner">
+        <div class="hero-copy">
+          <span class="hero-eyebrow">&#9679; About SnackSteady</span>
+          <h2>Calm pacing for every kind of day</h2>
+          <p>SnackSteady was built to make movement feel approachable, flexible, and genuinely supportive — whether you are taking a 5-minute desk break, getting back into motion, or pacing around POTS, EDS, or fluctuating energy.</p>
+        </div>
+      </div>
+
+      <div class="cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px;">
+        <div class="card">
+          <h3 style="margin-top:0;">Our Philosophy</h3>
+          <p style="color:var(--text-secondary); font-size:0.92rem; line-height:1.6;">
+            You never have to finish a whole video or chase an arbitrary streak. Small movement snacks, honest spoon check-ins, hydration, sodium, and small meals all work together to celebrate what your body can do today.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">Privacy First</h3>
+          <p style="color:var(--text-secondary); font-size:0.92rem; line-height:1.6;">
+            Your workouts, daily checks, spoons, and log stay strictly in your own browser&rsquo;s <code>localStorage</code>. No account required, no ads, and zero tracking of your personal health notes.
+          </p>
+        </div>
+
+        <div class="card" style="border-color: var(--accent-border);">
+          <h3 style="margin-top:0;">Support SnackSteady &#9749;</h3>
+          <p style="color:var(--text-secondary); font-size:0.92rem; line-height:1.6;">
+            SnackSteady is free to use. If it helps make your days a little steadier, you can optionally support future features, new articles, and hosting costs.
+          </p>
+          <a class="btn btn-primary" href="https://ko-fi.com/snacksteady" target="_blank" rel="noopener noreferrer" style="margin-top:6px;">Buy Me a Ko-fi &rarr;</a>
+          <p style="margin:8px 0 0; font-size:0.75rem; color:var(--text-muted);">Replace <code>ko-fi.com/snacksteady</code> with your personal Ko-fi link anytime.</p>
+        </div>
+      </div>
+
+      <div class="honest-note" style="margin-top:18px;">
+        <strong>Educational Note:</strong> All workouts, nutrition notes, and pacing guides on SnackSteady are general educational information only and not individualized medical advice. Always consult your physician or physical therapist before starting a new exercise program, especially if new or sudden symptoms appear.
+      </div>
     </section>
   </main>
 
@@ -2756,10 +2823,13 @@
       const ARTICLE_CATEGORIES = [
         'All',
         'Micro-Workouts',
+        'Small Meals & Energy',
         'POTS Pacing',
         'EDS & Hypermobility',
         'Whole-Food Plant-Based',
-        'Small Meals & Energy'
+        'Vegan',
+        'Vegetarian',
+        'Mediterranean'
       ];
 
       const STARTER_ARTICLES = [
@@ -3023,6 +3093,108 @@
             'Prioritize lower-body and core strength \u2014 strong leg muscles help pump blood back to the heart.',
             'If on beta blockers, pace by perceived effort (RPE) rather than heart rate numbers.',
             'Missed a week? Repeat it calmly \u2014 consistency over months matters more than rushing.'
+          ]
+        },
+        {
+          id: 'vegan-small-meals-steady-energy',
+          title: 'Vegan Small Meals for Steady All-Day Energy',
+          categories: ['Vegan', 'Small Meals & Energy'],
+          primaryCategory: 'Vegan',
+          readTime: 4,
+          art: 'minisnacks',
+          excerpt: 'Simple, no-fuss vegan mini-meals that combine complex carbs, plant protein, and healthy fats without heavy post-meal slumps.',
+          body: [
+            'Plant-based eating does not have to mean giant salads or complicated batch cooking. Small vegan meals work best when you pair one easy protein source with fiber and a little healthy fat.',
+            'Reliable zero-prep ideas include single-serve hummus with crackers or sliced cucumber, roasted chickpeas, edamame pods with sea salt, peanut butter on banana slices, or a small cup of fortified soy yogurt topped with oats.'
+          ],
+          takeaways: [
+            'Pair plant protein (beans, tofu, edamame, soy yogurt, nuts) with gentle carbs.',
+            'Keep portions modest and repeat every 2.5\u20134 hours as needed.'
+          ]
+        },
+        {
+          id: 'vegan-electrolytes-and-iron',
+          title: 'Easy Vegan Add-Ons: Electrolytes, Salt & Iron',
+          categories: ['Vegan', 'Small Meals & Energy'],
+          primaryCategory: 'Vegan',
+          readTime: 3,
+          art: 'hydration',
+          excerpt: 'Practical ways to pair salted vegan snacks with vitamin C-rich foods to support hydration and steady energy.',
+          body: [
+            'Adding a pinch of sea salt to edamame, avocado toast, or tomato soup is an effortless way to bring flavor and electrolytes into a small meal.',
+            'For iron support, pair plant sources like lentils, pumpkin seeds, or fortified oats with a splash of vitamin C (berries, citrus, or bell pepper strips) to help absorption.'
+          ],
+          takeaways: [
+            'Use lightly salted savory snacks alongside your daily water goal.',
+            'Pair plant iron foods with citrus, berries, or bell peppers.'
+          ]
+        },
+        {
+          id: 'vegetarian-quick-protein-plates',
+          title: '5-Minute Vegetarian Mini-Meals',
+          categories: ['Vegetarian', 'Small Meals & Energy'],
+          primaryCategory: 'Vegetarian',
+          readTime: 4,
+          art: 'wfpb',
+          excerpt: 'Low-effort vegetarian small meal ideas using eggs, Greek yogurt, cottage cheese, beans, and pantry staples.',
+          body: [
+            'Vegetarian small meals shine when energy is limited because so many balanced options come ready straight from the fridge.',
+            'Try cottage cheese with cherry tomatoes and black pepper, a hard-boiled egg with whole-grain toast, Greek yogurt with berries and walnuts, or a small tortilla folded with black beans and cheddar.'
+          ],
+          takeaways: [
+            'Keep 2\u20133 grab-and-go vegetarian proteins stocked at eye level in the fridge.',
+            'Season savory plates generously if you are aiming for extra sodium.'
+          ]
+        },
+        {
+          id: 'vegetarian-warm-snack-bowls',
+          title: 'Cozy Vegetarian Snack Bowls for Low-Energy Days',
+          categories: ['Vegetarian', 'Small Meals & Energy'],
+          primaryCategory: 'Vegetarian',
+          readTime: 3,
+          art: 'snacks',
+          excerpt: 'Warm, soothing mini-bowls you can assemble in minutes without standing over a stove for long.',
+          body: [
+            'When cold snacks feel unappealing, warm mini-bowls are gentle on digestion and easy to portion small.',
+            'Microwaveable rice or quinoa cups topped with soft-scrambled egg, pesto, or warm lentil soup make comforting, steady fuel before or after a short movement snack.'
+          ],
+          takeaways: [
+            'Use microwaveable grain pouches and canned soups to save standing time.',
+            'Warm, savory bowls can feel easier to eat on low-appetite days.'
+          ]
+        },
+        {
+          id: 'mediterranean-grazing-plates',
+          title: 'Mediterranean Grazing Plates for Paced Energy',
+          categories: ['Mediterranean', 'Small Meals & Energy'],
+          primaryCategory: 'Mediterranean',
+          readTime: 4,
+          art: 'wfpb',
+          excerpt: 'How classic Mediterranean small plates — olives, hummus, feta, veggies, and olive oil — naturally fit the small-meals rhythm.',
+          body: [
+            'The Mediterranean pattern is practically built around grazing plates rather than oversized single meals. A small plate with olives, cucumber, cherry tomatoes, hummus, whole-grain pita, and a drizzle of olive oil delivers balanced carbs, fats, and savory flavor.',
+            'Olives, feta, and lightly salted beans also offer a natural sodium boost alongside rich polyphenols and fiber.'
+          ],
+          takeaways: [
+            'Think in small grazing plates: 1 dip + 1 crunch + 1 savory bite.',
+            'Extra-virgin olive oil and nuts help keep energy steady between meals.'
+          ]
+        },
+        {
+          id: 'mediterranean-pantry-essentials',
+          title: 'Mediterranean Pantry Staples for Busy Weeks',
+          categories: ['Mediterranean', 'Small Meals & Energy'],
+          primaryCategory: 'Mediterranean',
+          readTime: 3,
+          art: 'minisnacks',
+          excerpt: 'Five shelf-stable Mediterranean staples that turn into balanced small meals in under two minutes.',
+          body: [
+            'Stocking canned chickpeas, marinated olives, jarred roasted red peppers, whole-grain crackers, and olive oil makes balanced eating realistic even when you have minimal energy to shop or cook.',
+            'Combine any two or three on a small plate and pair with water for a calm, satisfying snack break.'
+          ],
+          takeaways: [
+            'Shelf-stable Mediterranean staples remove pressure from grocery trips.',
+            'Mix and match 2\u20133 items for an instant small meal.'
           ]
         }
       ];
@@ -3987,6 +4159,24 @@
       function renderLogList() {
         const container = document.getElementById('logList');
         const q = state.logSearch.trim().toLowerCase();
+
+        // Update Celebration Board totals across all saved sessions
+        const celSessions = document.getElementById('celebrateSessions');
+        const celMoves = document.getElementById('celebrateMoves');
+        const celSets = document.getElementById('celebrateSets');
+        if (celSessions && celMoves && celSets) {
+          let totalDoneMoves = 0;
+          let totalDoneSets = 0;
+          (state.logs || []).forEach(function (entry) {
+            (entry.moves || []).forEach(function (m) {
+              if (m.completed) totalDoneMoves += 1;
+              totalDoneSets += parseInt(m.sets, 10) || 0;
+            });
+          });
+          celSessions.textContent = String((state.logs || []).length);
+          celMoves.textContent = String(totalDoneMoves);
+          celSets.textContent = String(totalDoneSets);
+        }
 
         const filtered = state.logs.filter(function (entry) {
           const entryTags = Array.isArray(entry.tags) ? entry.tags : [];
