@@ -1815,6 +1815,23 @@
       flex-wrap: wrap;
     }
 
+    .hero-media {
+      flex: 1 1 280px;
+      max-width: 380px;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
     .summary-progress-wrap {
       width: 100%;
       margin-top: 10px;
@@ -1955,10 +1972,13 @@
           <span class="hero-eyebrow">&#9679; Energy-First Movement &amp; Pacing</span>
           <h2>Move with the energy you have today</h2>
           <p>Check your spoons, turn any YouTube workout into a calm move list you can stop early or resume anytime, and pair movement with hydration, sodium, and small meals.</p>
+          <div class="hero-actions" style="margin-top:16px;">
+            <button id="loadDemoBtn" class="btn btn-primary" type="button">Load Demo Video</button>
+            <button class="btn" type="button" onclick="document.getElementById('tab-btn-workouts').click()">Browse Workouts</button>
+          </div>
         </div>
-        <div class="hero-actions">
-          <button id="loadDemoBtn" class="btn btn-primary" type="button">Load Demo Video</button>
-          <button class="btn" type="button" onclick="document.getElementById('tab-btn-workouts').click()">Browse Workouts</button>
+        <div class="hero-media">
+          <img src="images/hero-calm.jpg" alt="Sunlit living room corner with a sage green yoga mat, lemon water, and a small bowl of berries and nuts" fetchpriority="high" />
         </div>
       </div>
 
