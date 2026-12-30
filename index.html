@@ -4549,14 +4549,14 @@
             if (vid) state.tracker.videoId = vid;
           }
 
-          // When hosted over http(s) and a YouTube URL is entered with no pasted chapters yet, try Netlify function
+          // When hosted over http(s) and a YouTube URL is entered with no pasted chapters yet, try Cloudflare Pages Function
           const isHttp = window.location && (window.location.protocol === 'https:' || window.location.protocol === 'http:');
           if (isHttp && urlVal && extractYouTubeId(urlVal) && !text.trim()) {
             const origLabel = btn.textContent;
             btn.disabled = true;
             btn.textContent = 'Parsing video...';
             try {
-              const resp = await fetch('/.netlify/functions/parse-video?url=' + encodeURIComponent(urlVal));
+              const resp = await fetch('/api/parse-video?url=' + encodeURIComponent(urlVal));
               if (resp.ok) {
                 const data = await resp.json();
                 if (data && data.title && (!state.tracker.sessionTitle || state.tracker.sessionTitle.indexOf('Demo:') === 0 || state.tracker.sessionTitle === 'Untitled Movement Snack')) {
