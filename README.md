@@ -5,20 +5,21 @@ A calm, responsive, single-file workout-video-to-tracker web app and editorial h
 ## What's Inside
 
 - `index.html` — Complete self-contained SnackSteady app (Video Tracker, Featured Workouts, 10 Articles & Guides, My Log, Rest / Pacing Timer, Session Tags, Today's SnackSteady Check, Dark/Light mode toggle, and `localStorage` persistence).
-- `netlify/functions/parse-video.js` — Dependency-free starter Netlify Function (Node 18+ `fetch`) that validates a YouTube URL, fetches basic title/author metadata via oEmbed, and attempts best-effort chapter timestamp extraction from the public video description.
-- `netlify.toml` — Minimal Netlify configuration (`publish = "."`, `functions = "netlify/functions"`).
+- `functions/api/parse-video.js` — Dependency-free Cloudflare Pages Function (`GET /api/parse-video?url=<encoded>`) that validates a YouTube URL, fetches basic title/author metadata via oEmbed, and attempts best-effort chapter timestamp extraction from the public video description.
+- `_headers` — Security headers and cache control for Cloudflare Pages.
 
-## Deploy to Netlify from GitHub
+## Deploy to Cloudflare Pages from GitHub
 
-1. Push this repository to GitHub as `snacksteady`.
-2. Sign in to [Netlify](https://app.netlify.com/) and click **Add new site → Import an existing project**.
-3. Choose **GitHub** and select the `snacksteady` repository.
-4. Confirm the detected build settings (Netlify reads `netlify.toml` automatically):
-   - **Publish directory:** `.`
-   - **Functions directory:** `netlify/functions`
-5. Click **Deploy site**.
+1. Push this repository to GitHub (`snacksteady/Snack-Steady`).
+2. In the [Cloudflare Dashboard](https://dash.cloudflare.com/), go to **Workers & Pages → Create → Pages → Connect to Git**.
+3. Select the `Snack-Steady` repository.
+4. Use these build settings:
+   - **Framework preset:** `None`
+   - **Build command:** *(leave blank)*
+   - **Build output directory:** `/` (or `.`)
+5. Click **Save and Deploy**.
 
-When hosted on Netlify, clicking **Build Tracker from Video** automatically calls `/.netlify/functions/parse-video?url=<encoded>` if you enter a YouTube URL without pasting chapters yet. Running `index.html` locally or on GitHub Pages gracefully falls back to the built-in client-side chapter parser with zero errors.
+Cloudflare Pages automatically serves `functions/api/parse-video.js` at `/api/parse-video` and applies `_headers`. Running `index.html` locally gracefully falls back to the built-in client-side chapter parser with zero errors.
 
 ## Local Use
 
